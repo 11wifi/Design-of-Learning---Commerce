@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Battle — Which project wins?</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffd95a'/%3E%3Cpath d='M18 18h28v28H18zM24 28h16M24 36h10' fill='none' stroke='%23121212' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#nodeContent">Skip to lesson content</a>
+
+  <div id="app" class="app">
+    <header class="topbar" aria-label="Budget Battle controls">
+      <div class="brand-lockup" aria-label="Budget Battle">
+        <span class="brand-mark" aria-hidden="true">$</span>
+        <div>
+          <p class="accent-label">Year 11 Commerce</p>
+          <h1>Budget Battle</h1>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="Mode selector">
+          <button type="button" class="mode-btn is-active" data-mode="student">Student</button>
+          <button type="button" class="mode-btn" data-mode="teacher">Teacher</button>
+        </div>
+
+        <button type="button" class="icon-toggle" data-setting="largeText" aria-pressed="false" title="Large text">
+          <span aria-hidden="true">Aa</span>
+          <span class="sr-only">Toggle large text</span>
+        </button>
+        <button type="button" class="icon-toggle" data-setting="highContrast" aria-pressed="false" title="High contrast">
+          <span aria-hidden="true">HC</span>
+          <span class="sr-only">Toggle high contrast</span>
+        </button>
+        <button type="button" class="icon-toggle" data-setting="projectorMode" aria-pressed="false" title="Projector mode">
+          <span aria-hidden="true">▣</span>
+          <span class="sr-only">Toggle projector mode</span>
+        </button>
+        <button type="button" class="icon-toggle" data-setting="reducedMotion" aria-pressed="false" title="Reduced motion">
+          <span aria-hidden="true">◎</span>
+          <span class="sr-only">Toggle reduced motion</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="landing" class="landing" aria-labelledby="landingTitle">
+      <div class="landing-art" aria-hidden="true">
+        <div class="paper-stack paper-one"></div>
+        <div class="paper-stack paper-two"></div>
+        <svg class="guide-hero" viewBox="0 0 420 360" role="img" aria-label="Original line art guide character holding a calculator">
+          <defs>
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#11224a" flood-opacity="0.18"/>
+            </filter>
+          </defs>
+          <path d="M64 252 C90 214, 122 206, 156 224 C184 238, 196 280, 232 272 C269 264, 274 220, 309 210 C338 202, 365 214, 376 246" fill="none" stroke="#121212" stroke-width="6" stroke-linecap="round"/>
+          <g filter="url(#softShadow)">
+            <path d="M146 82 C116 111, 106 179, 134 223 C164 272, 250 280, 286 236 C324 190, 309 108, 263 79 C230 58, 177 52, 146 82Z" fill="#fffdf7" stroke="#121212" stroke-width="5"/>
+            <path d="M151 84 C180 50, 246 51, 270 81 C234 71, 192 74, 151 84Z" fill="#ffd95a" stroke="#121212" stroke-width="5"/>
+            <circle cx="178" cy="150" r="8" fill="#121212"/>
+            <circle cx="242" cy="150" r="8" fill="#121212"/>
+            <path d="M190 196 C204 207, 225 207, 239 196" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
+            <path d="M118 168 C90 178, 82 211, 101 232" fill="none" stroke="#121212" stroke-width="6" stroke-linecap="round"/>
+            <path d="M302 166 C334 171, 350 197, 338 225" fill="none" stroke="#121212" stroke-width="6" stroke-linecap="round"/>
+            <rect x="250" y="206" width="76" height="92" rx="14" fill="#9ee7c8" stroke="#121212" stroke-width="5"/>
+            <path d="M266 232 H310 M266 255 H310 M266 278 H290" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <path d="M92 73 C73 68, 63 57, 57 38" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
+          <path d="M324 74 C346 65, 357 50, 364 30" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
+          <path d="M74 304 L116 292 L104 330 Z" fill="#ff7b6e" stroke="#121212" stroke-width="5"/>
+          <path d="M324 308 L356 285 L362 330 Z" fill="#aeb8ff" stroke="#121212" stroke-width="5"/>
+        </svg>
+      </div>
+
+      <div class="landing-copy">
+        <p class="accent-label">Mission manual</p>
+        <h2 id="landingTitle">Budget Battle — Which project wins?</h2>
+        <p class="landing-lede">Manurewa High School has $25,000. Three projects. One decision. Can you justify your choice like a Commerce analyst?</p>
+        <div class="landing-badges">
+          <span class="budget-badge">$25,000 fund</span>
+          <span class="budget-badge secondary-badge">60 minute lesson</span>
+        </div>
+        <p class="goal-line">Your goal: use money evidence, stakeholder perspectives, and consequences.</p>
+        <button id="startChallenge" type="button" class="primary-btn">Start Challenge</button>
+      </div>
+    </section>
+
+    <main id="lessonApp" class="lesson-app is-hidden">
+      <aside class="path-panel" aria-label="Learning path">
+        <div class="path-header">
+          <p class="accent-label">Learning path</p>
+          <div class="xp-pill"><span id="xpValue">0</span> XP</div>
+        </div>
+        <nav id="pathList" class="path-list" aria-label="Budget Battle lesson nodes"></nav>
+      </aside>
+
+      <section class="lesson-stage" aria-label="Current activity">
+        <div class="stage-toolbar">
+          <div>
+            <p class="accent-label">Evidence chain</p>
+            <h2 id="stageTitle">Mission Brief</h2>
+          </div>
+          <div id="chainMeter" class="chain-meter" aria-label="Chain completeness meter"></div>
+        </div>
+
+        <div id="teacherBoundary" class="teacher-boundary is-hidden">
+          <strong>Assessment boundary:</strong>
+          This lesson is teaching and learning, so detailed feedback is allowed. During the formal assessment event, teacher involvement must be limited to monitoring, early direction, and checkpoints. Do not give sustained or detailed feedback on final submission evidence.
+        </div>
+
+        <section id="nodeContent" class="node-content" tabindex="-1" aria-live="polite"></section>
+      </section>
+
+      <aside class="notebook-panel" aria-label="Student notebook">
+        <div class="notebook-top">
+          <div>
+            <p class="accent-label">Student notebook</p>
+            <h2>Evidence scraps</h2>
+          </div>
+          <span class="sticker" aria-hidden="true">★</span>
+        </div>
+
+        <div id="notebookList" class="notebook-list"></div>
+
+        <div class="notebook-actions">
+          <button type="button" class="secondary-btn" id="copyNotebook">Copy my notebook</button>
+          <button type="button" class="secondary-btn" id="printNotebook">Print-friendly view</button>
+          <button type="button" class="ghost-btn" id="clearNotebook">Clear notebook</button>
+        </div>
+
+        <div id="readinessMini" class="readiness-mini"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="printPanel" class="print-panel is-hidden" role="dialog" aria-modal="true" aria-labelledby="printTitle">
+    <div class="print-card">
+      <div class="print-card-top">
+        <h2 id="printTitle">Print-friendly evidence</h2>
+        <button type="button" class="icon-toggle" id="closePrint" title="Close print view">
+          <span aria-hidden="true">×</span>
+          <span class="sr-only">Close print view</span>
+        </button>
+      </div>
+      <div id="printBody" class="print-body"></div>
+      <div class="print-actions">
+        <button type="button" class="primary-btn" id="runPrint">Print</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
