@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Canteen Crunch - AS 92028 Commerce Mission</title>
+    <meta
+      name="description"
+      content="A static interactive NCEA Level 1 Commerce AS 92028 practice lesson about financial decision-making."
+    >
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#app">Skip to lesson</a>
+
+    <header class="topbar" aria-label="Lesson header">
+      <button class="brand-button" id="homeButton" type="button" aria-label="Go to home screen">
+        <span class="brand-mark" aria-hidden="true">$</span>
+        <span>
+          <strong>Canteen Crunch</strong>
+          <small>Commerce field mission</small>
+        </span>
+      </button>
+
+      <nav class="step-nav" id="stepNav" aria-label="Learning path"></nav>
+
+      <div class="top-actions" aria-label="Display and evidence controls">
+        <button class="icon-button" type="button" id="largeTextToggle" aria-pressed="false">A+</button>
+        <button class="icon-button" type="button" id="contrastToggle" aria-pressed="false">Contrast</button>
+        <button class="icon-button" type="button" id="motionToggle" aria-pressed="false">Motion</button>
+        <button class="evidence-button" type="button" id="evidenceButton">Evidence Pack</button>
+      </div>
+    </header>
+
+    <main id="app" class="app-shell" tabindex="-1"></main>
+
+    <section class="evidence-panel" id="evidencePanel" aria-hidden="true" aria-labelledby="evidenceTitle">
+      <div class="evidence-backdrop" data-close-evidence></div>
+      <div class="evidence-sheet" role="dialog" aria-modal="true">
+        <div class="sheet-header">
+          <div>
+            <p class="eyebrow">Saved evidence</p>
+            <h2 id="evidenceTitle">Evidence Pack</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-evidence>Close</button>
+        </div>
+        <div id="evidenceContent" class="evidence-content"></div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
