@@ -59,6 +59,60 @@ const VALUES = [
   }
 ];
 
+const NEED_CHIPS = [
+  "the school has a limited $25,000 fund and cannot fund every project",
+  "students need better access to spaces and resources that support learning and wellbeing",
+  "the school has an opportunity to improve student life while staying within budget",
+  "the decision team must choose the option that gives the strongest benefit for the money available"
+];
+
+const NEED_TYPES = [
+  ["Need", "Something the school must address."],
+  ["Issue", "A problem or challenge."],
+  ["Opportunity", "A chance to improve student life or learning."]
+];
+
+const MODEL_ANSWERS = {
+  need: {
+    weak: "The school is doing this because it is good for students.",
+    strong: "The school is responding to an opportunity because it has a limited $25,000 fund and can improve student life or learning, but it cannot fund every project."
+  },
+  decision: {
+    weak: "The school should choose the hub because students will like it.",
+    strong: "The school should choose the Study and Charging Hub because it improves learning access. It costs $22,000 and leaves $3,000 from the $25,000 fund, so it fits the budget but leaves limited flexibility for other needs."
+  },
+  stakeholder: {
+    weak: "Students care because it helps them.",
+    strong: "Students who need device access may support the Study and Charging Hub because it gives them a quiet place to study and charge devices. They value learning access, so it may help them complete homework."
+  },
+  response: {
+    weak: "The school should communicate better and support students.",
+    strong: "To reduce concerns from sports and cultural groups, the school could use $1,000 of the remaining budget for shared club starter gear within four weeks. This would help because those groups receive some support while the study hub still opens."
+  }
+};
+
+const NOTE_GROUPS = [
+  { title: "Need / issue / opportunity", keys: ["priority", "need", "putake"] },
+  { title: "Financial evidence", keys: ["options", "dollar", "financialTool"] },
+  { title: "Decision", keys: ["decision"] },
+  { title: "Stakeholder perspective", keys: ["stakeholder"] },
+  { title: "Consequence", keys: ["positiveConsequence", "negativeConsequence", "chain"] },
+  { title: "Trade-off", keys: ["tradeoff"] },
+  { title: "Response action", keys: ["response"] },
+  { title: "Final exit ticket", keys: ["exitTicket"] }
+];
+
+const LESSON_SEQUENCE = [
+  {
+    title: "Lesson 1: Choose with money evidence",
+    nodes: ["Mission Brief", "Need / Issue / Opportunity", "Project Options", "Budget Simulator", "Financial Tool Fill-In", "Decision Sentence"]
+  },
+  {
+    title: "Lesson 2: Explain impacts and responses",
+    nodes: ["Stakeholder Reactions", "Consequence Sorter", "Consequence Chain", "Excellence Trade-Off", "Response Strategy Builder", "Exit Ticket"]
+  }
+];
+
 const PROJECTS = [
   {
     id: "outdoor",
@@ -428,19 +482,19 @@ const PROJECTS = [
 ];
 
 const NODE_LIST = [
-  { id: 1, title: "Mission Brief", level: "supporting" },
-  { id: 2, title: "Need / Issue / Opportunity", level: "Achieved" },
-  { id: 3, title: "Pūtake Check", level: "supporting" },
-  { id: 4, title: "Project Options", level: "Achieved" },
-  { id: 5, title: "Budget Simulator", level: "Achieved" },
-  { id: 6, title: "Financial Tool Fill-In", level: "Achieved" },
-  { id: 7, title: "Decision Sentence", level: "Achieved" },
-  { id: 8, title: "Stakeholder Reactions", level: "Merit" },
-  { id: 9, title: "Consequence Sorter", level: "Merit" },
-  { id: 10, title: "Consequence Chain", level: "Merit" },
-  { id: 11, title: "Excellence Trade-Off", level: "Excellence" },
-  { id: 12, title: "Response Strategy Builder", level: "Excellence" },
-  { id: 13, title: "Exit Ticket", level: "evidence check" }
+  { id: 1, title: "Mission Brief", studentLabel: "Set your mission priority", evidence: "priority", level: "supporting", lesson: 1 },
+  { id: 2, title: "Need / Issue / Opportunity", studentLabel: "Find the problem", evidence: "need sentence", level: "Achieved", lesson: 1 },
+  { id: 3, title: "Pūtake Check", studentLabel: "Connect the purpose", evidence: "pūtake sentence", level: "supporting", lesson: 1 },
+  { id: 4, title: "Project Options", studentLabel: "Compare the options", evidence: "option comparison", level: "Achieved", lesson: 1 },
+  { id: 5, title: "Budget Simulator", studentLabel: "Use the money evidence", evidence: "dollar value sentence", level: "Achieved", lesson: 1 },
+  { id: 6, title: "Financial Tool Fill-In", studentLabel: "Build the financial tool", evidence: "cost-benefit table", level: "Achieved", lesson: 1 },
+  { id: 7, title: "Decision Sentence", studentLabel: "Choose and justify", evidence: "decision sentence", level: "Achieved", lesson: 1 },
+  { id: 8, title: "Stakeholder Reactions", studentLabel: "Think about people affected", evidence: "stakeholder perspective", level: "Merit", lesson: 2 },
+  { id: 9, title: "Consequence Sorter", studentLabel: "Predict consequences", evidence: "positive and negative consequence", level: "Merit", lesson: 2 },
+  { id: 10, title: "Consequence Chain", studentLabel: "Explain cause and effect", evidence: "cause-effect-stakeholder chain", level: "Merit", lesson: 2 },
+  { id: 11, title: "Excellence Trade-Off", studentLabel: "Handle the trade-off", evidence: "trade-off sentence", level: "Excellence", lesson: 2 },
+  { id: 12, title: "Response Strategy Builder", studentLabel: "Plan a response", evidence: "specific response action", level: "Excellence", lesson: 2 },
+  { id: 13, title: "Exit Ticket", studentLabel: "Build your final answer", evidence: "coherent final answer", level: "evidence check", lesson: 2 }
 ];
 
 const NOTE_ORDER = [
@@ -609,6 +663,7 @@ function getDefaultState() {
   return {
     started: false,
     mode: "student",
+    learningMode: "guided",
     currentNode: 1,
     unlocked: [1],
     completed: {},
@@ -630,7 +685,8 @@ function getDefaultState() {
     selectedProjectId: "",
     budgetFill: {
       cost: "",
-      left: ""
+      left: "",
+      maintenance: ""
     },
     financialComparison: {
       left: "",
@@ -641,6 +697,8 @@ function getDefaultState() {
       projectId: "",
       reason: "",
       dataSupport: "",
+      interpretation: "",
+      customSentence: "",
       matchesPriority: ""
     },
     viewedStakeholders: [],
@@ -648,7 +706,9 @@ function getDefaultState() {
     stakeholderDraft: {
       who: "",
       stance: "may support",
-      why: ""
+      why: "",
+      value: "",
+      impact: ""
     },
     stakeholderMap: {},
     conflictStatements: {
@@ -682,6 +742,7 @@ function getDefaultState() {
       when: "",
       how: ""
     },
+    finalAnswer: "",
     exitTicket: {
       decision: "",
       dollar: "",
@@ -730,6 +791,13 @@ function init() {
     });
   });
 
+  document.querySelectorAll(".support-mode-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.learningMode = button.dataset.learningMode;
+      saveAndRender();
+    });
+  });
+
   document.querySelectorAll(".icon-toggle[data-setting]").forEach((button) => {
     button.addEventListener("click", () => {
       const setting = button.dataset.setting;
@@ -739,6 +807,7 @@ function init() {
   });
 
   document.querySelector("#copyNotebook").addEventListener("click", () => copyText(buildNotebookText(), "Notebook copied."));
+  document.querySelector("#copyFinalAnswer").addEventListener("click", () => copyText(buildFinalAnswerText(), "Final answer copied."));
   document.querySelector("#printNotebook").addEventListener("click", () => openPrintView("notebook"));
   document.querySelector("#clearNotebook").addEventListener("click", clearNotebook);
   document.querySelector("#closePrint").addEventListener("click", closePrintView);
@@ -760,6 +829,7 @@ function loadState() {
       ...defaults,
       ...saved,
       settings: { ...defaults.settings, ...(saved.settings || {}) },
+      learningMode: saved.learningMode || defaults.learningMode,
       completed: { ...defaults.completed, ...(saved.completed || {}) },
       budgetFill: { ...defaults.budgetFill, ...(saved.budgetFill || {}) },
       financialComparison: {
@@ -800,6 +870,7 @@ function saveAndRender() {
 function renderApp() {
   applySettings();
   renderModeButtons();
+  renderSupportModeButtons();
   renderVisibility();
   renderPath();
   renderChainMeter();
@@ -832,6 +903,12 @@ function renderModeButtons() {
   });
 }
 
+function renderSupportModeButtons() {
+  document.querySelectorAll(".support-mode-btn").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.learningMode === state.learningMode);
+  });
+}
+
 function renderPath() {
   elements.pathList.innerHTML = NODE_LIST.map((node) => {
     const locked = !isNodeAvailable(node.id);
@@ -847,8 +924,8 @@ function renderPath() {
       <button type="button" class="${classes}" data-node-id="${node.id}" ${locked ? "disabled" : ""} aria-label="${escapeHtml(node.title)} ${status}">
         <span class="node-number" aria-hidden="true">${number}</span>
         <span>
-          <span class="node-label">${escapeHtml(node.title)}</span>
-          <span class="node-level">${escapeHtml(node.level)}</span>
+          <span class="node-label">${escapeHtml(node.studentLabel || node.title)}</span>
+          <span class="node-level">${escapeHtml(node.title)} · ${escapeHtml(node.level)}</span>
         </span>
       </button>
     `;
@@ -871,7 +948,7 @@ function renderPath() {
 function renderNode() {
   if (!state.started) return;
   const node = NODE_LIST.find((item) => item.id === state.currentNode) || NODE_LIST[0];
-  elements.stageTitle.textContent = node.title;
+  elements.stageTitle.textContent = node.studentLabel || node.title;
 
   if (!isNodeAvailable(node.id)) {
     elements.nodeContent.innerHTML = renderLockedNode(node.id);
@@ -895,9 +972,40 @@ function renderNode() {
     13: renderExitTicket
   }[node.id];
 
-  elements.nodeContent.innerHTML = renderer() + renderTeacherNote(node.id);
+  elements.nodeContent.innerHTML = renderTeacherLessonMap(node.id) + renderModeCallout() + renderer() + renderTeacherNote(node.id);
   bindNodeHandlers(node.id);
   bindGenericHandlers();
+}
+
+function renderModeCallout() {
+  const guided = state.learningMode === "guided";
+  return `
+    <div class="mode-callout">
+      <p><strong>${guided ? "Guided mode" : "Independent mode"}:</strong> ${guided ? "Use the chips to build strong evidence, then edit if you want." : "Use fewer prompts and write more of the evidence yourself."}</p>
+      <span class="mini-badge ${guided ? "mint" : "yellow"}">${guided ? "more support" : "more challenge"}</span>
+    </div>
+  `;
+}
+
+function renderTeacherLessonMap(nodeId) {
+  if (state.mode !== "teacher") return "";
+  const current = NODE_LIST.find((node) => node.id === nodeId);
+  return `
+    <aside class="teacher-lesson-map" aria-label="Suggested lesson sequence">
+      <h3>Suggested two-lesson structure</h3>
+      <div class="lesson-map-grid">
+        ${LESSON_SEQUENCE.map((lesson) => `
+          <div>
+            <strong>${escapeHtml(lesson.title)}</strong>
+            <ol>
+              ${lesson.nodes.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+            </ol>
+          </div>
+        `).join("")}
+      </div>
+      <p><strong>Current evidence:</strong> ${escapeHtml(current?.evidence || "evidence checkpoint")} · ${escapeHtml(current?.level || "learning")}</p>
+    </aside>
+  `;
 }
 
 function renderTeacherNote(nodeId) {
@@ -962,11 +1070,7 @@ function renderMissionBrief() {
 }
 
 function renderNeedIssueOpportunity() {
-  const cards = [
-    ["Need", "Something the school must address."],
-    ["Issue", "A problem or challenge."],
-    ["Opportunity", "A chance to improve student life or learning."]
-  ].map(([label, copy]) => `
+  const cards = NEED_TYPES.map(([label, copy]) => `
     <button type="button" class="choice-card ${state.needType === label ? "is-selected" : ""}" data-action="choose-need-type" data-type="${label}">
       <span class="card-kicker ${label === "Opportunity" ? "mint" : label === "Issue" ? "coral" : "sky"}">${label}</span>
       <h3>${label}</h3>
@@ -976,31 +1080,30 @@ function renderNeedIssueOpportunity() {
 
   return `
     <section>
-      <p class="sentence-frame">Quick check: what best fits this scenario?</p>
+      ${renderStudentTask("What am I doing?", "Name the starting point for the decision without spending the whole lesson on it.", "Evidence saved: one clear need / issue / opportunity sentence.")}
+      <p class="sentence-frame">Quick check: what best fits this fictional funding scenario?</p>
       <div class="card-grid">${cards}</div>
 
-      <div class="field-frame">
-        <p class="sentence-frame">The school is responding to a
-          <strong>${escapeHtml(state.needType || "______")}</strong>
-          because <strong>${escapeHtml(state.needReason || "______")}</strong>.
-        </p>
+      <div class="sentence-builder">
+        <h3>Build the sentence</h3>
+        ${renderChipBank("Choose a useful reason", NEED_CHIPS.map((chip) => chipButton(chip, "#needReason", chip, "strong", "This reason links the decision to budget pressure and improvement.")))}
         <div class="inline-fields">
-          <label class="field-control">
-            <span>Reason</span>
-            <input id="needReason" value="${escapeAttr(state.needReason)}" placeholder="limited budget and improving student life / learning">
+          <label class="field-control wide">
+            <span>${state.learningMode === "guided" ? "Edit my reason if needed" : "Write your reason"}</span>
+            <textarea id="needReason" data-live-preview="need" placeholder="limited budget and improving student life / learning">${escapeHtml(state.needReason)}</textarea>
           </label>
         </div>
-        <div class="word-bank" aria-label="Word bank">
-          ${["limited budget", "$25,000 fund", "cannot fund everything", "student life", "learning", "wellbeing"].map(wordChip).join("")}
-        </div>
+        <div id="needPreview" class="sentence-preview"></div>
+        ${renderModelPair(MODEL_ANSWERS.need.weak, MODEL_ANSWERS.need.strong, "The strong version names the budget limit and the improvement purpose.")}
         <div class="section-actions">
-          <button type="button" class="secondary-btn" data-action="check-need">Check</button>
+          <button type="button" class="secondary-btn" data-action="check-need">Save to notebook</button>
           <button type="button" class="ghost-btn" data-action="hint" data-hint="need1">Hint 1</button>
           <button type="button" class="ghost-btn" data-action="hint" data-hint="need2">Hint 2</button>
         </div>
         <div id="needFeedback">${state.completed[2] ? renderFeedback("good", "Strong enough. You named the decision starting point without overteaching it.") : ""}</div>
       </div>
 
+      ${renderCheckpointStrip(["need / issue / opportunity", "limited budget", "student life or learning"], [Boolean(state.needType), /budget|fund|\$|25,?000|limited/i.test(state.needReason), /student|life|learning|wellbeing|belonging/i.test(state.needReason)])}
       ${renderWhyMatters("Need / issue / opportunity is the starting point. The lesson spine now moves to money evidence.")}
       ${renderNodeActions(2)}
     </section>
@@ -1018,21 +1121,21 @@ function renderPutakeCheck() {
 
   return `
     <section>
+      ${renderStudentTask("What am I doing?", "Connect the decision to purpose or values, then move back to evidence.", "Evidence saved: one pūtake / value sentence.")}
       <p class="sentence-frame">Choose a value connection. Pūtake supports your evidence, but it is not the whole answer.</p>
       <div class="value-grid">${cards}</div>
-      <div class="field-frame">
-        <p class="sentence-frame">This decision connects to
-          <strong>${escapeHtml(state.putakeValue || "______")}</strong>
-          because <strong>${escapeHtml(state.putakeReason || "______")}</strong>.
-        </p>
+      <div class="sentence-builder">
+        <h3>Build the value sentence</h3>
+        ${renderChipBank("Useful because-links", getPutakeChips().map((chip) => chipButton(chip, "#putakeReason", chip, "strong", "This links the value to a concrete student outcome.")))}
+        <div id="putakePreview" class="sentence-preview"></div>
         <div class="inline-fields">
           <label class="field-control wide">
-            <span>Because...</span>
-            <textarea id="putakeReason" placeholder="explain the value connection in your own words">${escapeHtml(state.putakeReason)}</textarea>
+            <span>${state.learningMode === "guided" ? "Edit my because-link if needed" : "Write your because-link"}</span>
+            <textarea id="putakeReason" data-live-preview="putake" placeholder="explain the value connection in your own words">${escapeHtml(state.putakeReason)}</textarea>
           </label>
         </div>
         <div class="section-actions">
-          <button type="button" class="secondary-btn" data-action="check-putake">Check</button>
+          <button type="button" class="secondary-btn" data-action="check-putake">Save to notebook</button>
           <button type="button" class="ghost-btn" data-action="hint" data-hint="putake1">Hint 1</button>
           <button type="button" class="ghost-btn" data-action="hint" data-hint="putake2">Hint 2</button>
         </div>
@@ -1108,6 +1211,7 @@ function renderBudgetSimulator() {
   const percent = Math.round((selected.totalCost / FUND_AMOUNT) * 100);
   return `
     <section>
+      ${renderStudentTask("What am I doing?", "Choose a project and turn the budget numbers into evidence.", "Evidence saved: cost, money left, and annual maintenance.")}
       <p class="sentence-frame">Pick one project. Watch what happens to the $25,000 fund.</p>
       <div class="project-grid">
         ${PROJECTS.map((project) => `
@@ -1120,7 +1224,7 @@ function renderBudgetSimulator() {
         `).join("")}
       </div>
 
-      <div class="field-frame">
+      <div class="sentence-builder">
         <h3>${escapeHtml(selected.name)}</h3>
         <div class="budget-bar" aria-label="${escapeAttr(selected.name)} uses ${percent} percent of the fund">
           <div class="budget-fill" style="width:${percent}%"></div>
@@ -1132,19 +1236,28 @@ function renderBudgetSimulator() {
         <p><strong>Annual maintenance:</strong> ${formatMoney(selected.annualMaintenance)}</p>
         <p>${escapeHtml(selected.interpretation)}</p>
 
-        <p class="sentence-frame">The project costs $______. This leaves $______ from the $25,000 budget.</p>
+        ${renderChipBank("Click the money evidence", [
+          chipButton(`${formatMoney(selected.totalCost)} project cost`, "#budgetCost", formatMoney(selected.totalCost), "money", "Project cost added."),
+          chipButton(`${formatMoney(selected.moneyLeft)} left`, "#budgetLeft", formatMoney(selected.moneyLeft), "money", "Money left added."),
+          chipButton(`${formatMoney(selected.annualMaintenance)} annual maintenance`, "#budgetMaintenance", formatMoney(selected.annualMaintenance), "money", "Maintenance evidence added.")
+        ])}
+        <div id="budgetPreview" class="sentence-preview"></div>
         <div class="inline-fields">
           <label class="field-control">
             <span>Project cost</span>
-            <input id="budgetCost" inputmode="numeric" value="${escapeAttr(state.budgetFill.cost)}" placeholder="${formatMoney(selected.totalCost)}">
+            <input id="budgetCost" data-live-preview="budget" inputmode="numeric" value="${escapeAttr(state.budgetFill.cost)}" placeholder="${formatMoney(selected.totalCost)}">
           </label>
           <label class="field-control">
             <span>Money left</span>
-            <input id="budgetLeft" inputmode="numeric" value="${escapeAttr(state.budgetFill.left)}" placeholder="${formatMoney(selected.moneyLeft)}">
+            <input id="budgetLeft" data-live-preview="budget" inputmode="numeric" value="${escapeAttr(state.budgetFill.left)}" placeholder="${formatMoney(selected.moneyLeft)}">
+          </label>
+          <label class="field-control">
+            <span>Annual maintenance</span>
+            <input id="budgetMaintenance" data-live-preview="budget" inputmode="numeric" value="${escapeAttr(state.budgetFill.maintenance || "")}" placeholder="${formatMoney(selected.annualMaintenance)}">
           </label>
         </div>
         <div class="section-actions">
-          <button type="button" class="secondary-btn" data-action="check-budget">Check numbers</button>
+          <button type="button" class="secondary-btn" data-action="check-budget">Save money evidence</button>
           <button type="button" class="ghost-btn" data-action="fill-budget">Use displayed numbers</button>
         </div>
         <div id="budgetFeedback">${state.completed[5] ? renderFeedback("good", "Nice. Now add the money evidence to your decision.") : ""}</div>
@@ -1219,14 +1332,19 @@ function renderFinancialTool() {
 function renderDecisionSentence() {
   const selected = getProject(state.decision.projectId || state.selectedProjectId) || PROJECTS[0];
   const priority = state.priority || "not chosen yet";
+  const reasonChips = getDecisionReasonChips(selected);
+  const dataChips = getFinancialEvidenceChips(selected);
+  const interpretationChips = getInterpretationChips(selected);
   return `
     <section>
+      ${renderStudentTask("What am I doing?", "Make a decision and justify it with money evidence, not just preference.", "Evidence saved: a polished decision sentence.")}
       <p class="sentence-frame">Choose your final project and build the Achieved-ready decision sentence.</p>
-      <div class="field-frame">
+      <div class="sentence-builder">
+        <h3>Click-to-build decision</h3>
         <div class="inline-fields">
           <label class="field-control">
             <span>Final project</span>
-            <select id="decisionProject">
+            <select id="decisionProject" data-live-preview="decision">
               ${projectOptions(selected.id)}
             </select>
           </label>
@@ -1247,26 +1365,39 @@ function renderDecisionSentence() {
           <p><strong>Your original priority:</strong> ${escapeHtml(priority)}</p>
         </div>
 
-        <p class="sentence-frame">The school should choose ______. This addresses the need / issue / opportunity because ______. The financial data supports this because ______.</p>
+        ${renderChipBank("Need / issue / opportunity evidence", reasonChips.map((chip) => chipButton(chip, "#decisionReason", chip, "strong", "This explains the decision need.")))}
+        ${renderChipBank("Dollar evidence", dataChips.map((chip) => chipButton(chip, "#decisionData", chip, "money", "Dollar evidence added.")))}
+        ${renderChipBank("Financial interpretation", interpretationChips.map((chip) => chipButton(chip, "#decisionInterpretation", chip, "strong", "This explains what the numbers mean.")))}
+        <div id="decisionPreview" class="sentence-preview"></div>
         <div class="inline-fields">
           <label class="field-control wide">
-            <span>Need / issue / opportunity reason</span>
-            <textarea id="decisionReason" placeholder="explain how the project addresses the scenario">${escapeHtml(state.decision.reason)}</textarea>
+            <span>${state.learningMode === "guided" ? "Edit need reason" : "Write need reason"}</span>
+            <textarea id="decisionReason" data-live-preview="decision" placeholder="explain how the project addresses the scenario">${escapeHtml(state.decision.reason)}</textarea>
           </label>
           <label class="field-control wide">
-            <span>Financial data support</span>
-            <textarea id="decisionData" placeholder="include cost, money left, or maintenance cost">${escapeHtml(state.decision.dataSupport)}</textarea>
+            <span>Dollar evidence</span>
+            <textarea id="decisionData" data-live-preview="decision" placeholder="include cost, money left, or maintenance cost">${escapeHtml(state.decision.dataSupport)}</textarea>
+          </label>
+          <label class="field-control wide">
+            <span>What the money means</span>
+            <textarea id="decisionInterpretation" data-live-preview="decision" placeholder="explain flexibility, cost pressure, or value">${escapeHtml(state.decision.interpretation)}</textarea>
+          </label>
+          <label class="field-control wide">
+            <span>Optional: edit my full sentence</span>
+            <textarea id="decisionCustom" data-live-preview="decision" placeholder="leave blank to use the generated sentence">${escapeHtml(state.decision.customSentence)}</textarea>
           </label>
         </div>
+        ${renderModelPair(MODEL_ANSWERS.decision.weak, MODEL_ANSWERS.decision.strong, "The strong version names the project, gives dollar values, and interprets what the money means.")}
 
         <div class="section-actions">
-          <button type="button" class="secondary-btn" data-action="check-decision">Check decision sentence</button>
+          <button type="button" class="secondary-btn" data-action="check-decision">Save decision to notebook</button>
           <button type="button" class="ghost-btn" data-action="hint" data-hint="decision1">Hint 1</button>
           <button type="button" class="ghost-btn" data-action="hint" data-hint="decision2">Hint 2</button>
         </div>
         <div id="decisionFeedback">${state.completed[7] ? renderFeedback("good", "Strong evidence move. The decision now has project, reason, and dollar support.") : ""}</div>
       </div>
 
+      ${renderCheckpointStrip(["project named", "dollar value", "financial interpretation"], [Boolean(selected), hasMoney(state.decision.dataSupport), Boolean(state.decision.interpretation)])}
       ${renderWhyMatters("DOLLAR VALUE helps you justify the decision, not just announce it.")}
       ${renderNodeActions(7)}
     </section>
@@ -1305,30 +1436,44 @@ function renderStakeholderReactions() {
 
   return `
     <section>
+      ${renderStudentTask("What am I doing?", "Explain who is affected, why they care, and how the decision affects them.", "Evidence saved: at least two stakeholder perspectives.")}
       <p class="sentence-frame">Click stakeholders. Then save at least two WHO + WHY perspectives.</p>
       <div class="reaction-grid">${cards}</div>
 
-      <div class="field-frame">
-        <p class="sentence-frame">______ may support / be concerned about this decision because ______.</p>
+      <div class="sentence-builder">
+        <h3>Click-to-build stakeholder perspective</h3>
         <div class="inline-fields">
           <label class="field-control">
             <span>WHO</span>
-            <select id="stakeholderWho">
+            <select id="stakeholderWho" data-live-preview="stakeholder">
               <option value="">Choose</option>
               ${STAKEHOLDER_NAMES.map((name) => `<option value="${escapeAttr(name)}" ${state.stakeholderDraft.who === name ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}
             </select>
           </label>
           <label class="field-control">
             <span>Support or concern?</span>
-            <select id="stakeholderStance">
+            <select id="stakeholderStance" data-live-preview="stakeholder">
               ${["may support", "may be concerned about"].map((choice) => `<option value="${choice}" ${state.stakeholderDraft.stance === choice ? "selected" : ""}>${choice}</option>`).join("")}
             </select>
           </label>
+        </div>
+        ${renderChipBank("Use reaction evidence", getStakeholderBuilderChips(project).map((chip) => chipButton(chip.label, chip.target, chip.value, chip.strength, chip.feedback)))}
+        <div id="stakeholderPreview" class="sentence-preview"></div>
+        <div class="inline-fields">
           <label class="field-control wide">
             <span>WHY</span>
-            <textarea id="stakeholderWhy" placeholder="explain what this stakeholder values or worries about">${escapeHtml(state.stakeholderDraft.why)}</textarea>
+            <textarea id="stakeholderWhy" data-live-preview="stakeholder" placeholder="explain what this stakeholder values or worries about">${escapeHtml(state.stakeholderDraft.why)}</textarea>
+          </label>
+          <label class="field-control wide">
+            <span>They value...</span>
+            <input id="stakeholderValue" data-live-preview="stakeholder" value="${escapeAttr(state.stakeholderDraft.value)}" placeholder="learning access, belonging, fairness, budget flexibility">
+          </label>
+          <label class="field-control wide">
+            <span>Specific impact</span>
+            <textarea id="stakeholderImpact" data-live-preview="stakeholder" placeholder="explain how this decision affects them">${escapeHtml(state.stakeholderDraft.impact)}</textarea>
           </label>
         </div>
+        ${renderModelPair(MODEL_ANSWERS.stakeholder.weak, MODEL_ANSWERS.stakeholder.strong, "The strong version names a stakeholder, why they care, what they value, and the effect on them.")}
         <div class="section-actions">
           <button type="button" class="secondary-btn" data-action="save-stakeholder">Save stakeholder perspective</button>
           <button type="button" class="ghost-btn" data-action="hint" data-hint="stakeholder1">Hint 1</button>
@@ -1349,7 +1494,7 @@ function renderStakeholderReactions() {
         <div class="conflict-board">
           ${["strong", "partial", "concerned"].map(renderConflictColumn).join("")}
         </div>
-        <p class="sentence-frame">The decision strongly considers ______ because ______.</p>
+        <p class="sentence-frame">First, name the perspective the decision strongly considers.</p>
         <div class="inline-fields">
           <label class="field-control">
             <span>Strongly considers</span>
@@ -1363,7 +1508,7 @@ function renderStakeholderReactions() {
             <input id="conflictConsidersWhy" value="${escapeAttr(state.conflictStatements.considersWhy)}" placeholder="link the decision to their perspective">
           </label>
         </div>
-        <p class="sentence-frame">The decision does not fully meet ______ because ______.</p>
+        <p class="sentence-frame">Then, name the perspective the decision does not fully meet.</p>
         <div class="inline-fields">
           <label class="field-control">
             <span>Does not fully meet</span>
@@ -1483,6 +1628,7 @@ function renderConsequenceChain() {
 
   return `
     <section>
+      ${renderStudentTask("What am I doing?", "Turn each consequence into a clear cause → effect → stakeholder explanation.", "Evidence saved: one positive and one negative consequence chain.")}
       <p class="sentence-frame">Build one positive chain and one negative chain. Cause → effect → stakeholder.</p>
       ${renderChainFrame("positive", positive, project)}
       ${renderChainFrame("negative", negative, project)}
@@ -1501,29 +1647,32 @@ function renderConsequenceChain() {
 function renderChainFrame(kind, defaultConsequence, project) {
   const chain = state.consequenceChains[kind] || {};
   const tone = kind === "positive" ? "positive" : "negative";
+  const consequencePool = kind === "positive" ? project.positiveConsequences : project.negativeConsequences;
   return `
-    <div class="field-frame">
+    <div class="sentence-builder">
       <span class="card-kicker ${kind === "positive" ? "mint" : "coral"}">${kind} chain</span>
-      <p class="sentence-frame">Because the school chooses ${escapeHtml(project.shortName)}, this may lead to ______. This affects ______ because ______. This is ${tone} because ______.</p>
+      ${renderChipBank("Consequence chips", consequencePool.map((chip) => chipButton(chip, `#${kind}Effect`, chip, kind === "positive" ? "strong" : "caution", "Consequence added.")))}
+      ${renderChipBank("Why it matters chips", getStakeholderValueChips(project).map((chip) => chipButton(chip, `#${kind}Why`, chip, "strong", "Why-it-matters evidence added.")))}
+      <div id="${kind}ChainPreview" class="sentence-preview"></div>
       <div class="inline-fields">
         <label class="field-control wide">
           <span>Effect</span>
-          <input id="${kind}Effect" value="${escapeAttr(chain.effect || defaultConsequence)}" placeholder="${escapeAttr(defaultConsequence)}">
+          <input id="${kind}Effect" data-live-preview="chain" value="${escapeAttr(chain.effect || defaultConsequence)}" placeholder="${escapeAttr(defaultConsequence)}">
         </label>
         <label class="field-control">
           <span>Stakeholder</span>
-          <select id="${kind}Stakeholder">
+          <select id="${kind}Stakeholder" data-live-preview="chain">
             <option value="">Choose</option>
             ${STAKEHOLDER_NAMES.map((name) => `<option value="${escapeAttr(name)}" ${(chain.stakeholder || "") === name ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}
           </select>
         </label>
         <label class="field-control wide">
           <span>Because they care about...</span>
-          <input id="${kind}Why" value="${escapeAttr(chain.why || "")}" placeholder="learning access, budget flexibility, workload, belonging">
+          <input id="${kind}Why" data-live-preview="chain" value="${escapeAttr(chain.why || "")}" placeholder="learning access, budget flexibility, workload, belonging">
         </label>
         <label class="field-control wide">
           <span>Why this is ${kind}</span>
-          <input id="${kind}Reason" value="${escapeAttr(chain.reason || "")}" placeholder="explain the result, not just good or bad">
+          <input id="${kind}Reason" data-live-preview="chain" value="${escapeAttr(chain.reason || "")}" placeholder="explain the result, not just good or bad">
         </label>
       </div>
     </div>
@@ -1548,53 +1697,57 @@ function renderTradeoffBuilder() {
   const alternatives = PROJECTS.filter((item) => item.id !== project.id);
   return `
     <section>
+      ${renderStudentTask("What am I doing?", "Compare who or what is prioritised with who or what is less fully met.", "Evidence saved: one trade-off analysis sentence.")}
       <p class="sentence-frame">Analyse the trade-off. Do not just repeat the benefit.</p>
-      <div class="field-frame">
-        <p class="sentence-frame">Although ______ may prefer ______, the decision prioritises ______ because ______.</p>
+      <div class="sentence-builder">
+        <h3>Click-to-build trade-off</h3>
+        ${renderChipBank("Reason chips", getTradeoffReasonChips(project).map((chip) => chipButton(chip, "#tradeReason", chip, hasMoney(chip) ? "money" : "strong", "Trade-off reason added.")))}
+        ${renderChipBank("Trade-off chips", getTradeoffChips(project).map((chip) => chipButton(chip, "#tradeTradeoff", chip, "caution", "Trade-off added.")))}
+        <div id="tradeoffPreview" class="sentence-preview"></div>
         <div class="inline-fields">
           <label class="field-control">
             <span>Stakeholder A</span>
-            <select id="tradeStakeholderA">
+            <select id="tradeStakeholderA" data-live-preview="tradeoff">
               <option value="">Choose</option>
               ${STAKEHOLDER_NAMES.map((name) => `<option value="${escapeAttr(name)}" ${state.tradeoff.stakeholderA === name ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}
             </select>
           </label>
           <label class="field-control">
             <span>Alternative option</span>
-            <select id="tradeAlternative">
+            <select id="tradeAlternative" data-live-preview="tradeoff">
               <option value="">Choose</option>
               ${alternatives.map((item) => `<option value="${escapeAttr(item.name)}" ${state.tradeoff.alternative === item.name ? "selected" : ""}>${escapeHtml(item.name)}</option>`).join("")}
             </select>
           </label>
           <label class="field-control">
             <span>Prioritises</span>
-            <select id="tradePriority">
+            <select id="tradePriority" data-live-preview="tradeoff">
               <option value="">Choose</option>
               ${[...STAKEHOLDER_NAMES, "Akoranga", "Whanaungatanga", "financial flexibility", "learning access"].map((item) => `<option value="${escapeAttr(item)}" ${state.tradeoff.priority === item ? "selected" : ""}>${escapeHtml(item)}</option>`).join("")}
             </select>
           </label>
           <label class="field-control wide">
             <span>Because</span>
-            <input id="tradeReason" value="${escapeAttr(state.tradeoff.reason)}" placeholder="include a dollar value or a clear reason">
+            <input id="tradeReason" data-live-preview="tradeoff" value="${escapeAttr(state.tradeoff.reason)}" placeholder="include a dollar value or a clear reason">
           </label>
         </div>
 
-        <p class="sentence-frame">This shows the school has considered ______, but it may not fully meet ______.</p>
+        <p class="sentence-frame">Now explain what is considered and what is less fully met.</p>
         <div class="inline-fields">
           <label class="field-control">
             <span>Considered</span>
-            <input id="tradeConsidered" value="${escapeAttr(state.tradeoff.considered)}" placeholder="who or what is prioritised">
+            <input id="tradeConsidered" data-live-preview="tradeoff" value="${escapeAttr(state.tradeoff.considered)}" placeholder="who or what is prioritised">
           </label>
           <label class="field-control">
             <span>Not fully met</span>
-            <input id="tradeNotMet" value="${escapeAttr(state.tradeoff.notMet)}" placeholder="who or what misses out">
+            <input id="tradeNotMet" data-live-preview="tradeoff" value="${escapeAttr(state.tradeoff.notMet)}" placeholder="who or what misses out">
           </label>
         </div>
 
-        <p class="sentence-frame">The trade-off is ______.</p>
+        <p class="sentence-frame">Finish by stating the trade-off clearly.</p>
         <label class="field-control wide">
           <span>Trade-off</span>
-          <textarea id="tradeTradeoff" placeholder="Who gains? Who loses? What is sacrificed?">${escapeHtml(state.tradeoff.tradeoff)}</textarea>
+          <textarea id="tradeTradeoff" data-live-preview="tradeoff" placeholder="Who gains? Who loses? What is sacrificed?">${escapeHtml(state.tradeoff.tradeoff)}</textarea>
         </label>
 
         <div class="draft-box">
@@ -1628,49 +1781,50 @@ function renderResponseBuilder() {
 
   return `
     <section>
+      ${renderStudentTask("What am I doing?", "Choose a negative consequence and build a specific response action.", "Evidence saved: one action with resource, person or timing, and impact.")}
       <p class="sentence-frame">Choose one negative consequence. Make the response specific enough to reduce it.</p>
-      <div class="field-frame">
+      <div class="sentence-builder">
+        <h3>Click-to-build response strategy</h3>
+        ${renderChipBank("Strong action chips", project.possibleResponseActions.map((chip) => chipButton(chip, "#responseAction", chip, "strong", "Specific action added.")))}
+        ${renderChipBank("Resource / timing chips", getResponseResourceChips(project).map((chip) => chipButton(chip.label, chip.target, chip.value, chip.strength, chip.feedback)))}
+        <div id="responsePreview" class="sentence-preview"></div>
         <div class="inline-fields">
           <label class="field-control wide">
             <span>Negative consequence</span>
-            <select id="responseConsequence">
+            <select id="responseConsequence" data-live-preview="response">
               <option value="">Choose</option>
               ${uniqueNegativeOptions.map((text) => `<option value="${escapeAttr(text)}" ${state.response.consequence === text ? "selected" : ""}>${escapeHtml(text)}</option>`).join("")}
             </select>
           </label>
           <label class="field-control">
             <span>Who is affected?</span>
-            <select id="responseWho">
+            <select id="responseWho" data-live-preview="response">
               <option value="">Choose</option>
               ${STAKEHOLDER_NAMES.map((name) => `<option value="${escapeAttr(name)}" ${state.response.who === name ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}
             </select>
           </label>
           <label class="field-control wide">
             <span>Why does it matter?</span>
-            <input id="responseWhy" value="${escapeAttr(state.response.why)}" placeholder="explain why this consequence matters">
+            <input id="responseWhy" data-live-preview="response" value="${escapeAttr(state.response.why)}" placeholder="explain why this consequence matters">
           </label>
           <label class="field-control wide">
             <span>What action will the school take?</span>
-            <input id="responseAction" value="${escapeAttr(state.response.action)}" placeholder="specific action">
+            <input id="responseAction" data-live-preview="response" value="${escapeAttr(state.response.action)}" placeholder="specific action">
           </label>
           <label class="field-control">
             <span>Cost or resource</span>
-            <input id="responseResource" value="${escapeAttr(state.response.resource)}" placeholder="$1,500, club leaders, four weeks">
+            <input id="responseResource" data-live-preview="response" value="${escapeAttr(state.response.resource)}" placeholder="$1,500, club leaders, four weeks">
           </label>
           <label class="field-control">
             <span>When?</span>
-            <input id="responseWhen" value="${escapeAttr(state.response.when)}" placeholder="during lunch, after four weeks">
+            <input id="responseWhen" data-live-preview="response" value="${escapeAttr(state.response.when)}" placeholder="during lunch, after four weeks">
           </label>
           <label class="field-control wide">
             <span>How will it reduce the consequence?</span>
-            <textarea id="responseHow" placeholder="link the action back to the negative consequence">${escapeHtml(state.response.how)}</textarea>
+            <textarea id="responseHow" data-live-preview="response" placeholder="link the action back to the negative consequence">${escapeHtml(state.response.how)}</textarea>
           </label>
         </div>
-        <p class="sentence-frame">To respond to ______, the school could ______. This would reduce the consequence because ______.</p>
-        <div class="draft-box">
-          <h3>Strong response examples</h3>
-          <p>${project.possibleResponseActions.map(escapeHtml).join("</p><p>")}</p>
-        </div>
+        ${renderModelPair(MODEL_ANSWERS.response.weak, MODEL_ANSWERS.response.strong, "The strong version says who does what, using what resource, when, and how it reduces the consequence.")}
         <div class="section-actions">
           <button type="button" class="secondary-btn" data-action="check-response">Check response strategy</button>
           <button type="button" class="ghost-btn" data-action="hint" data-hint="response1">Hint 1</button>
@@ -1687,35 +1841,44 @@ function renderResponseBuilder() {
 function renderExitTicket() {
   const project = getSelectedProjectOrPrompt();
   const draft = buildExitDraft(project);
+  const finalAnswer = state.finalAnswer || buildFinalAnswerText();
   return `
     <section>
+      ${renderStudentTask("What am I doing?", "Assemble the evidence you built into one coherent Commerce answer.", "Evidence saved: final answer draft.")}
       <p class="sentence-frame">Finish with a concise exit ticket. This is an evidence readiness check, not an official grade.</p>
       ${renderReadinessFull()}
-      <div class="field-frame">
-        <h3>Exit ticket</h3>
+      <div class="sentence-builder">
+        <h3>Final answer draft</h3>
+        <div class="sentence-preview">${escapeHtml(finalAnswer)}</div>
+        <label class="field-control wide">
+          <span>Edit final answer</span>
+          <textarea id="finalAnswer" data-live-preview="exit" placeholder="edit the full answer if you want">${escapeHtml(finalAnswer)}</textarea>
+        </label>
+        <h3>Quick exit ticket</h3>
         <label class="field-control wide">
           <span>1. My decision is...</span>
-          <input id="exitDecision" value="${escapeAttr(state.exitTicket.decision || draft.decision)}">
+          <input id="exitDecision" data-live-preview="exit" value="${escapeAttr(state.exitTicket.decision || draft.decision)}">
         </label>
         <label class="field-control wide">
           <span>2. One dollar value that supports my decision is...</span>
-          <input id="exitDollar" value="${escapeAttr(state.exitTicket.dollar || draft.dollar)}">
+          <input id="exitDollar" data-live-preview="exit" value="${escapeAttr(state.exitTicket.dollar || draft.dollar)}">
         </label>
         <label class="field-control wide">
           <span>3. One stakeholder perspective I considered is...</span>
-          <input id="exitStakeholder" value="${escapeAttr(state.exitTicket.stakeholder || draft.stakeholder)}">
+          <input id="exitStakeholder" data-live-preview="exit" value="${escapeAttr(state.exitTicket.stakeholder || draft.stakeholder)}">
         </label>
         <label class="field-control wide">
           <span>4. One possible negative consequence is...</span>
-          <input id="exitNegative" value="${escapeAttr(state.exitTicket.negative || draft.negative)}">
+          <input id="exitNegative" data-live-preview="exit" value="${escapeAttr(state.exitTicket.negative || draft.negative)}">
         </label>
         <label class="field-control wide">
           <span>5. One specific response strategy is...</span>
-          <textarea id="exitResponse">${escapeHtml(state.exitTicket.response || draft.response)}</textarea>
+          <textarea id="exitResponse" data-live-preview="exit">${escapeHtml(state.exitTicket.response || draft.response)}</textarea>
         </label>
         <div class="section-actions">
-          <button type="button" class="secondary-btn" data-action="check-exit">Check exit ticket</button>
+          <button type="button" class="secondary-btn" data-action="check-exit">Save final answer</button>
           <button type="button" class="primary-btn" data-action="copy-exit">Copy exit ticket</button>
+          <button type="button" class="primary-btn" data-action="copy-final">Copy final answer</button>
           <button type="button" class="ghost-btn" data-action="print-exit">Print exit ticket</button>
           <button type="button" class="ghost-btn" data-action="placeholder-submit">Submit through Google Classroom or Google Form</button>
         </div>
@@ -1796,6 +1959,22 @@ function bindNodeHandlers(nodeId) {
     });
   });
 
+  root.querySelectorAll("[data-action='use-chip']").forEach((button) => {
+    button.addEventListener("click", () => {
+      const target = button.dataset.target;
+      const value = button.dataset.value || "";
+      const mode = button.dataset.fillMode || "replace";
+      setFieldFromChip(target, value, mode);
+      updateLivePreviews();
+      showToast(button.dataset.feedback || "Evidence chip added.");
+    });
+  });
+
+  root.querySelectorAll("[data-live-preview]").forEach((field) => {
+    field.addEventListener("input", updateLivePreviews);
+    field.addEventListener("change", updateLivePreviews);
+  });
+
   root.querySelectorAll("[data-map-stakeholder]").forEach((select) => {
     select.addEventListener("change", () => {
       state.stakeholderMap[select.dataset.mapStakeholder] = select.value;
@@ -1820,6 +1999,10 @@ function bindNodeHandlers(nodeId) {
     "check-response": checkResponse,
     "check-exit": checkExitTicket,
     "copy-exit": copyExitTicket,
+    "copy-final": () => {
+      captureExitTicket();
+      copyText(buildFinalAnswerText(), "Final answer copied.");
+    },
     "print-exit": () => openPrintView("exit"),
     "placeholder-submit": () => showToast("Placeholder only. Use your class Google Classroom or Form link.")
   };
@@ -1866,6 +2049,7 @@ function bindNodeHandlers(nodeId) {
   }
 
   bindHints(root);
+  updateLivePreviews();
 }
 
 function bindGenericHandlers() {
@@ -1935,7 +2119,8 @@ function checkNeed() {
     persist();
     return;
   }
-  const sentence = `The school is responding to a ${state.needType.toLowerCase()} because ${reason}`;
+  const article = state.needType === "Opportunity" || state.needType === "Issue" ? "an" : "a";
+  const sentence = `The school is responding to ${article} ${state.needType.toLowerCase()} because ${reason}`;
   addNotebook("need", sentence.endsWith(".") ? sentence : `${sentence}.`);
   feedback.innerHTML = renderFeedback("good", "Strong. You kept the starting point short and clear.");
   completeNode(2, "Need / issue / opportunity saved.");
@@ -1975,13 +2160,14 @@ function maybeCompleteProjectOptions(fromAnswer) {
 function selectProjectForBudget(projectId) {
   state.selectedProjectId = projectId;
   if (!state.decision.projectId) state.decision.projectId = projectId;
-  state.budgetFill = { cost: "", left: "" };
+  state.budgetFill = { cost: "", left: "", maintenance: "" };
 }
 
 function fillBudgetNumbers() {
   const project = getSelectedProjectOrPrompt() || PROJECTS[0];
   state.budgetFill.cost = formatMoney(project.totalCost);
   state.budgetFill.left = formatMoney(project.moneyLeft);
+  state.budgetFill.maintenance = formatMoney(project.annualMaintenance);
   persist();
   renderNode();
 }
@@ -1990,11 +2176,13 @@ function checkBudget() {
   const project = getSelectedProjectOrPrompt() || PROJECTS[0];
   const cost = getValue("#budgetCost");
   const left = getValue("#budgetLeft");
+  const maintenance = getValue("#budgetMaintenance");
   state.budgetFill.cost = cost;
   state.budgetFill.left = left;
+  state.budgetFill.maintenance = maintenance;
   const feedback = document.querySelector("#budgetFeedback");
-  if (parseMoney(cost) !== project.totalCost || parseMoney(left) !== project.moneyLeft) {
-    feedback.innerHTML = renderFeedback("warn", `Check the dollar values. ${project.shortName} costs ${formatMoney(project.totalCost)} and leaves ${formatMoney(project.moneyLeft)}.`);
+  if (parseMoney(cost) !== project.totalCost || parseMoney(left) !== project.moneyLeft || parseMoney(maintenance || formatMoney(project.annualMaintenance)) !== project.annualMaintenance) {
+    feedback.innerHTML = renderFeedback("warn", `Check the dollar values. ${project.shortName} costs ${formatMoney(project.totalCost)}, leaves ${formatMoney(project.moneyLeft)}, and has ${formatMoney(project.annualMaintenance)} annual maintenance.`);
     persist();
     return;
   }
@@ -2064,10 +2252,12 @@ function checkDecision() {
   const selected = getProject(projectId);
   const reason = getValue("#decisionReason");
   const dataSupport = getValue("#decisionData");
+  const interpretation = getValue("#decisionInterpretation");
+  const customSentence = getValue("#decisionCustom");
   const matchesPriority = getValue("#matchesPriority");
   const feedback = document.querySelector("#decisionFeedback");
 
-  state.decision = { projectId, reason, dataSupport, matchesPriority };
+  state.decision = { projectId, reason, dataSupport, interpretation, customSentence, matchesPriority };
   if (selected && state.selectedProjectId !== selected.id) {
     const previous = state.selectedProjectId;
     state.selectedProjectId = selected.id;
@@ -2089,7 +2279,12 @@ function checkDecision() {
     persist();
     return;
   }
-  const sentence = `The school should choose ${selected.name}. This addresses the need / issue / opportunity because ${reason}. The financial data supports this because ${dataSupport}.`;
+  if (!interpretation || interpretation.length < 8) {
+    feedback.innerHTML = renderFeedback("warn", "Add what the financial data means for the school, such as flexibility, cost pressure, or value.");
+    persist();
+    return;
+  }
+  const sentence = customSentence || buildDecisionSentence(selected, reason, dataSupport, interpretation);
   addNotebook("decision", sentence);
   addNotebook("dollar", `${selected.name} costs ${formatMoney(selected.totalCost)}, leaves ${formatMoney(selected.moneyLeft)}, and has ${formatMoney(selected.annualMaintenance)} annual maintenance.`);
   feedback.innerHTML = renderFeedback("good", "Strong evidence move. You named the decision and used dollar evidence.");
@@ -2100,8 +2295,10 @@ function saveStakeholderPerspective() {
   const who = getValue("#stakeholderWho");
   const stance = getValue("#stakeholderStance") || "may support";
   const why = getValue("#stakeholderWhy");
+  const value = getValue("#stakeholderValue");
+  const impact = getValue("#stakeholderImpact");
   const feedback = document.querySelector("#stakeholderFeedback");
-  state.stakeholderDraft = { who, stance, why };
+  state.stakeholderDraft = { who, stance, why, value, impact };
 
   if (!who) {
     feedback.innerHTML = renderFeedback("warn", "Who is affected?");
@@ -2113,16 +2310,21 @@ function saveStakeholderPerspective() {
     persist();
     return;
   }
+  if (value.length < 4 || impact.length < 10) {
+    feedback.innerHTML = renderFeedback("warn", "Add what this stakeholder values and the specific effect on them.");
+    persist();
+    return;
+  }
 
-  const sentence = `${who} ${stance} this decision because ${why}.`;
+  const sentence = `${who} ${stance} this decision because ${why}. They value ${value}, so this decision affects them by ${impact}.`;
   const existingIndex = state.stakeholderPerspectives.findIndex((item) => item.who === who);
-  const item = { who, stance, why, sentence };
+  const item = { who, stance, why, value, impact, sentence };
   if (existingIndex >= 0) {
     state.stakeholderPerspectives[existingIndex] = item;
   } else {
     state.stakeholderPerspectives.push(item);
   }
-  state.stakeholderDraft = { who: "", stance: "may support", why: "" };
+  state.stakeholderDraft = { who: "", stance: "may support", why: "", value: "", impact: "" };
   addNotebook("stakeholder", state.stakeholderPerspectives.map((entry) => entry.sentence).join(" "));
   feedback.innerHTML = renderFeedback("good", "Good start. WHO and WHY are connected.");
   persist();
@@ -2312,7 +2514,7 @@ function checkResponse() {
     return;
   }
 
-  const sentence = `To respond to ${state.response.consequence}, the school could ${state.response.action} by ${state.response.who} using ${state.response.resource || "a named resource"} ${state.response.when ? `during ${state.response.when}` : ""}. This would reduce the consequence because ${state.response.how}.`;
+  const sentence = `To reduce ${state.response.consequence}, the school could ${state.response.action} for ${state.response.who} using ${state.response.resource || "a named resource"}${state.response.when ? ` by ${state.response.when}` : ""}. This would help because ${state.response.how}.`;
   addNotebook("response", sentence.replace(/\s+/g, " "));
   feedback.innerHTML = renderFeedback("good", "This is getting stronger. Now make sure it appears in the exit ticket.");
   completeNode(12, "Response strategy saved.");
@@ -2327,6 +2529,7 @@ function checkExitTicket() {
     negative: getValue("#exitNegative"),
     response: getValue("#exitResponse")
   };
+  state.finalAnswer = getValue("#finalAnswer") || buildFinalAnswerText();
 
   if (!state.exitTicket.decision || !state.exitTicket.stakeholder || !state.exitTicket.negative || !state.exitTicket.response) {
     feedback.innerHTML = renderFeedback("warn", "Complete all five exit ticket prompts.");
@@ -2344,7 +2547,7 @@ function checkExitTicket() {
     return;
   }
 
-  addNotebook("exitTicket", buildExitTicketText());
+  addNotebook("exitTicket", state.finalAnswer || buildExitTicketText());
   feedback.innerHTML = renderFeedback("good", "Exit ticket ready. Strong evidence move.");
   completeNode(13, "Exit ticket completed.");
 }
@@ -2458,14 +2661,21 @@ function addNotebook(key, text) {
 }
 
 function renderNotebook() {
-  const notes = NOTE_ORDER
-    .map((key) => [key, state.notebook[key]])
-    .filter(([, value]) => value);
-  elements.notebookList.innerHTML = notes.length ? notes.map(([key, value]) => `
-    <article class="note-fragment">
-      <strong>${escapeHtml(NOTE_LABELS[key])}</strong>
-      <span>${escapeHtml(value)}</span>
-    </article>
+  const groups = NOTE_GROUPS.map((group) => ({
+    ...group,
+    notes: group.keys.map((key) => [key, state.notebook[key]]).filter(([, value]) => value)
+  })).filter((group) => group.notes.length);
+
+  elements.notebookList.innerHTML = groups.length ? groups.map((group) => `
+    <section class="notebook-group">
+      <h3>${escapeHtml(group.title)}</h3>
+      ${group.notes.map(([key, value]) => `
+        <article class="note-fragment">
+          <strong>${escapeHtml(NOTE_LABELS[key])}</strong>
+          <span>${escapeHtml(value)}</span>
+        </article>
+      `).join("")}
+    </section>
   `).join("") : `<p class="empty-state">Notebook evidence will appear here as you complete activities.</p>`;
 }
 
@@ -2479,13 +2689,19 @@ function clearNotebook() {
 
 function buildNotebookText() {
   const lines = ["Budget Battle notebook", ""];
-  NOTE_ORDER.forEach((key) => {
-    if (state.notebook[key]) {
-      lines.push(`${NOTE_LABELS[key]}:`);
-      lines.push(state.notebook[key]);
-      lines.push("");
-    }
+  NOTE_GROUPS.forEach((group) => {
+    const notes = group.keys.filter((key) => state.notebook[key]);
+    if (!notes.length) return;
+    lines.push(group.title);
+    lines.push("-".repeat(group.title.length));
+    notes.forEach((key) => {
+      lines.push(`${NOTE_LABELS[key]}: ${state.notebook[key]}`);
+    });
+    lines.push("");
   });
+  lines.push("Final answer draft");
+  lines.push("------------------");
+  lines.push(buildFinalAnswerText());
   if (lines.length === 2) lines.push("No notebook evidence yet.");
   return lines.join("\n");
 }
@@ -2587,6 +2803,7 @@ function captureExitTicket() {
     negative: getValue("#exitNegative") || defaults.negative,
     response: getValue("#exitResponse") || defaults.response
   };
+  state.finalAnswer = getValue("#finalAnswer") || state.finalAnswer || buildFinalAnswerText();
   persist();
 }
 
@@ -2601,6 +2818,33 @@ function buildExitTicketText() {
     `4. One possible negative consequence is: ${ticket.negative || ""}`,
     `5. One specific response strategy is: ${ticket.response || ""}`
   ].join("\n");
+}
+
+function buildFinalAnswerText() {
+  if (state.finalAnswer && !document.querySelector("#finalAnswer")) return state.finalAnswer;
+  const project = getSelectedProjectOrPrompt();
+  const parts = [];
+
+  if (state.notebook.decision) {
+    parts.push(state.notebook.decision);
+  } else if (project) {
+    parts.push(`The school should choose ${project.name}.`);
+  }
+
+  if (state.notebook.putake) parts.push(state.notebook.putake);
+  if (state.notebook.financialTool) parts.push(state.notebook.financialTool);
+  if (state.notebook.stakeholder) parts.push(state.notebook.stakeholder);
+
+  const consequenceParts = [state.notebook.positiveConsequence, state.notebook.negativeConsequence, state.notebook.chain].filter(Boolean);
+  if (consequenceParts.length) parts.push(consequenceParts.join(" "));
+
+  if (state.notebook.tradeoff) parts.push(state.notebook.tradeoff);
+  if (state.notebook.response) parts.push(state.notebook.response);
+
+  if (!parts.length) {
+    return "Build your evidence through the lesson, then your final answer will appear here.";
+  }
+  return parts.join("\n\n");
 }
 
 function buildExitDraft(project) {
@@ -2693,7 +2937,7 @@ function resetProjectDependentWork() {
   if (!state.unlocked.includes(8) && state.completed[7]) state.unlocked.push(8);
   state.viewedStakeholders = [];
   state.stakeholderPerspectives = [];
-  state.stakeholderDraft = { who: "", stance: "may support", why: "" };
+  state.stakeholderDraft = { who: "", stance: "may support", why: "", value: "", impact: "" };
   state.stakeholderMap = {};
   state.conflictStatements = { considers: "", considersWhy: "", notMeet: "", notMeetWhy: "" };
   state.consequenceSort = {};
@@ -2702,6 +2946,7 @@ function resetProjectDependentWork() {
   state.consequenceChains = { positive: {}, negative: {} };
   state.tradeoff = { stakeholderA: "", alternative: "", priority: "", reason: "", considered: "", notMet: "", tradeoff: "" };
   state.response = { consequence: "", who: "", why: "", action: "", resource: "", when: "", how: "" };
+  state.finalAnswer = "";
   state.exitTicket = { decision: "", dollar: "", stakeholder: "", negative: "", response: "" };
   ["stakeholder", "positiveConsequence", "negativeConsequence", "chain", "tradeoff", "response", "exitTicket"].forEach((key) => {
     state.notebook[key] = "";
@@ -2788,6 +3033,226 @@ function linksActionToConsequence(how, consequence) {
   if (!how || how.length < 12) return false;
   const consequenceWords = consequence.toLowerCase().split(/\W+/).filter((word) => word.length > 5);
   return consequenceWords.some((word) => how.toLowerCase().includes(word)) || /reduce|less|fair|repair|replace|access|booking|sign-out|fund|review|adjust|because/i.test(how);
+}
+
+function renderStudentTask(title, doing, evidence) {
+  return `
+    <div class="student-task-card">
+      <span class="card-kicker sky">${escapeHtml(title)}</span>
+      <h3>${escapeHtml(doing)}</h3>
+      <p>${escapeHtml(evidence)}</p>
+    </div>
+  `;
+}
+
+function renderChipBank(title, chips) {
+  if (state.learningMode === "independent") {
+    return `
+      <div class="builder-section">
+        <span class="builder-section-title">${escapeHtml(title)}</span>
+        <p class="field-hint">Independent mode: use the examples only if you get stuck.</p>
+        <details>
+          <summary>Show evidence chips</summary>
+          <div class="chip-bank">${chips.join("")}</div>
+        </details>
+      </div>
+    `;
+  }
+  return `
+    <div class="builder-section">
+      <span class="builder-section-title">${escapeHtml(title)}</span>
+      <div class="chip-bank">${chips.join("")}</div>
+    </div>
+  `;
+}
+
+function chipButton(label, target, value, strength = "strong", feedback = "Evidence chip added.") {
+  return `
+    <button type="button" class="evidence-chip" data-action="use-chip" data-target="${escapeAttr(target)}" data-value="${escapeAttr(value)}" data-strength="${escapeAttr(strength)}" data-feedback="${escapeAttr(feedback)}">
+      ${escapeHtml(label)}
+    </button>
+  `;
+}
+
+function renderModelPair(weak, strong, why) {
+  return `
+    <div class="example-pair">
+      <article class="model-answer-card weak">
+        <span class="card-kicker coral">weak</span>
+        <p>${escapeHtml(weak)}</p>
+      </article>
+      <article class="model-answer-card strong">
+        <span class="card-kicker mint">strong</span>
+        <p>${escapeHtml(strong)}</p>
+        <p><strong>Why stronger:</strong> ${escapeHtml(why)}</p>
+      </article>
+    </div>
+  `;
+}
+
+function renderCheckpointStrip(labels, checks) {
+  return `
+    <div class="checkpoint-strip" aria-label="Micro-checkpoints">
+      ${labels.map((label, index) => `
+        <span class="checkpoint-pill ${checks[index] ? "is-ready" : ""}">
+          <span class="check-icon">${checks[index] ? "✓" : "•"}</span>
+          ${escapeHtml(label)}
+        </span>
+      `).join("")}
+    </div>
+  `;
+}
+
+function getPutakeChips() {
+  const value = state.putakeValue;
+  if (value === "Akoranga") return ["it supports learning by improving access to study tools, spaces, or resources", "it helps students practise good decision-making using evidence"];
+  if (value === "Whanaungatanga") return ["it strengthens belonging, relationships, and connection across student groups", "it helps students feel included in school life"];
+  if (value === "Respect") return ["it encourages students to look after shared spaces and resources", "it considers fair use of a limited school fund"];
+  if (value === "Excellence") return ["it supports students to do their best through better access and clearer priorities", "it uses financial evidence to choose a strong option"];
+  return ["it connects the decision to student learning, wellbeing, belonging, or responsible use of money"];
+}
+
+function getDecisionReasonChips(project) {
+  const base = [
+    "students need better access to resources that support learning and wellbeing",
+    "the school needs to choose one project because the $25,000 fund cannot pay for everything"
+  ];
+  const byProject = {
+    outdoor: ["it improves wet-weather lunch space and gives many students a more comfortable place to connect"],
+    study: ["it improves access to quiet study space, charging, and device support for learning"],
+    equipment: ["it supports clubs, lunchtime activity, wellbeing, and belonging through shared resources"]
+  };
+  return [...(byProject[project.id] || []), ...base];
+}
+
+function getFinancialEvidenceChips(project) {
+  return [
+    `${project.name} costs ${formatMoney(project.totalCost)}`,
+    `it leaves ${formatMoney(project.moneyLeft)} from the ${formatMoney(FUND_AMOUNT)} fund`,
+    `it has ${formatMoney(project.annualMaintenance)} annual maintenance`,
+    `${project.keyFinancialAdvantage}`
+  ];
+}
+
+function getInterpretationChips(project) {
+  if (project.id === "study") {
+    return ["it fits within the budget but leaves limited flexibility for other needs", "the high cost is justified if learning access is the priority"];
+  }
+  if (project.id === "equipment") {
+    return ["it gives the school the most financial flexibility, but access and management need clear rules", "the lower first-year cost leaves money for future projects or replacement"];
+  }
+  return ["it gives the school some flexibility for smaller improvements or maintenance", "it supports wellbeing while leaving money for related learning needs"];
+}
+
+function getStakeholderBuilderChips(project) {
+  const chips = [];
+  STAKEHOLDER_NAMES.forEach((name) => {
+    const reaction = project.stakeholders[name];
+    if (!reaction) return;
+    chips.push({ label: `${name}: why`, target: "#stakeholderWhy", value: reaction.perspective.replace(/^They may |^Students who need quiet study or device access may |^Many students may /, "").replace(/\.$/, ""), strength: reaction.level === "concerned" ? "caution" : "strong", feedback: `${name} reason added.` });
+    chips.push({ label: `${name}: value`, target: "#stakeholderValue", value: reaction.value, strength: "strong", feedback: `${name} value added.` });
+    chips.push({ label: `${name}: impact`, target: "#stakeholderImpact", value: reaction.concern, strength: reaction.level === "concerned" ? "caution" : "strong", feedback: `${name} impact added.` });
+  });
+  return chips;
+}
+
+function getStakeholderValueChips(project) {
+  return [...new Set(STAKEHOLDER_NAMES.map((name) => project.stakeholders[name]?.value).filter(Boolean))];
+}
+
+function getTradeoffReasonChips(project) {
+  return [
+    `${project.name} costs ${formatMoney(project.totalCost)} and leaves ${formatMoney(project.moneyLeft)}`,
+    project.keyFinancialAdvantage,
+    project.mainBenefit,
+    project.valuesFit
+  ];
+}
+
+function getTradeoffChips(project) {
+  const alternatives = PROJECTS.filter((item) => item.id !== project.id).map((item) => item.shortName).join(" or ");
+  return [
+    `${project.shortName} is funded while ${alternatives} are not funded now`,
+    `some stakeholders gain from ${project.shortName}, while others may feel their preferred option is delayed`,
+    `the decision uses the fund for ${project.mainBenefit.toLowerCase()}, but it sacrifices some flexibility for other needs`
+  ];
+}
+
+function getResponseResourceChips(project) {
+  return [
+    { label: `${formatMoney(project.moneyLeft)} remaining budget`, target: "#responseResource", value: `${formatMoney(project.moneyLeft)} remaining budget`, strength: "money", feedback: "Budget resource added." },
+    { label: `${formatMoney(project.annualMaintenance)} annual maintenance`, target: "#responseResource", value: `${formatMoney(project.annualMaintenance)} annual maintenance`, strength: "money", feedback: "Maintenance resource added." },
+    { label: "within four weeks", target: "#responseWhen", value: "within four weeks", strength: "strong", feedback: "Timing added." },
+    { label: "student leaders / staff team", target: "#responseResource", value: "student leaders and a staff team", strength: "strong", feedback: "People resource added." }
+  ];
+}
+
+function setFieldFromChip(selector, value, mode) {
+  const field = document.querySelector(selector);
+  if (!field) return;
+  if (mode === "append" && field.value.trim()) {
+    field.value = `${field.value.trim()} ${value}`.trim();
+  } else {
+    field.value = value;
+  }
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  field.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+function updateLivePreviews() {
+  const needPreview = document.querySelector("#needPreview");
+  if (needPreview) {
+    const type = state.needType || "opportunity";
+    const article = type === "Opportunity" || type === "Issue" || type === "opportunity" || type === "issue" ? "an" : "a";
+    const reason = getValue("#needReason") || "[choose a reason chip]";
+    needPreview.textContent = `The school is responding to ${article} ${type.toLowerCase()} because ${reason}.`;
+  }
+
+  const putakePreview = document.querySelector("#putakePreview");
+  if (putakePreview) {
+    putakePreview.textContent = `This decision connects to ${state.putakeValue || "[choose a value]"} because ${getValue("#putakeReason") || "[choose a because-link]"}.`;
+  }
+
+  const budgetPreview = document.querySelector("#budgetPreview");
+  if (budgetPreview) {
+    const project = getSelectedProjectOrPrompt() || PROJECTS[0];
+    budgetPreview.textContent = `${project.name} costs ${getValue("#budgetCost") || formatMoney(project.totalCost)}. This leaves ${getValue("#budgetLeft") || formatMoney(project.moneyLeft)} from the ${formatMoney(FUND_AMOUNT)} budget and has ${getValue("#budgetMaintenance") || formatMoney(project.annualMaintenance)} annual maintenance.`;
+  }
+
+  const decisionPreview = document.querySelector("#decisionPreview");
+  if (decisionPreview) {
+    const project = getProject(getValue("#decisionProject")) || getSelectedProjectOrPrompt() || PROJECTS[0];
+    const custom = getValue("#decisionCustom");
+    decisionPreview.textContent = custom || buildDecisionSentence(project, getValue("#decisionReason") || "[choose a need reason]", getValue("#decisionData") || "[choose dollar evidence]", getValue("#decisionInterpretation") || "[choose what the money means]");
+  }
+
+  const stakeholderPreview = document.querySelector("#stakeholderPreview");
+  if (stakeholderPreview) {
+    const who = getValue("#stakeholderWho") || "[stakeholder]";
+    const stance = getValue("#stakeholderStance") || "may support";
+    stakeholderPreview.textContent = `${who} ${stance} this decision because ${getValue("#stakeholderWhy") || "[why they care]"}. They value ${getValue("#stakeholderValue") || "[value]"}, so this decision affects them by ${getValue("#stakeholderImpact") || "[specific impact]"}.`;
+  }
+
+  ["positive", "negative"].forEach((kind) => {
+    const preview = document.querySelector(`#${kind}ChainPreview`);
+    if (!preview) return;
+    const project = getSelectedProjectOrPrompt() || PROJECTS[0];
+    preview.textContent = `Because the school chooses ${project.name}, ${getValue(`#${kind}Effect`) || "[consequence]"}. This affects ${getValue(`#${kind}Stakeholder`) || "[stakeholder]"} because ${getValue(`#${kind}Why`) || "[why it matters]"}.`;
+  });
+
+  const tradeoffPreview = document.querySelector("#tradeoffPreview");
+  if (tradeoffPreview) {
+    tradeoffPreview.textContent = `Although ${getValue("#tradeStakeholderA") || "[stakeholder A]"} may prefer ${getValue("#tradeAlternative") || "[alternative option]"}, the school prioritises ${getValue("#tradePriority") || "[chosen priority]"} because ${getValue("#tradeReason") || "[reason]"}. This shows the decision considers ${getValue("#tradeConsidered") || "[stakeholder/value]"}, but it may not fully meet ${getValue("#tradeNotMet") || "[other stakeholder/value]"}.`;
+  }
+
+  const responsePreview = document.querySelector("#responsePreview");
+  if (responsePreview) {
+    responsePreview.textContent = `To reduce ${getValue("#responseConsequence") || "[negative consequence]"}, the school could ${getValue("#responseAction") || "[specific action]"} using ${getValue("#responseResource") || "[resource/cost]"} by ${getValue("#responseWhen") || "[time/person]"}. This would help because ${getValue("#responseHow") || "[how it reduces the consequence]"}.`;
+  }
+}
+
+function buildDecisionSentence(project, reason, dataSupport, interpretation) {
+  return `The school should choose ${project.name} because it addresses this learning and student-life priority: ${reason}. The financial data supports this decision because ${dataSupport}, which means ${interpretation}.`;
 }
 
 function getValue(selector) {

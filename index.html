@@ -26,6 +26,11 @@
           <button type="button" class="mode-btn" data-mode="teacher">Teacher</button>
         </div>
 
+        <div class="segmented support-segmented" role="group" aria-label="Learning support selector">
+          <button type="button" class="support-mode-btn is-active" data-learning-mode="guided">Guided</button>
+          <button type="button" class="support-mode-btn" data-learning-mode="independent">Independent</button>
+        </div>
+
         <button type="button" class="icon-toggle" data-setting="largeText" aria-pressed="false" title="Large text">
           <span aria-hidden="true">Aa</span>
           <span class="sr-only">Toggle large text</span>
@@ -47,41 +52,47 @@
 
     <section id="landing" class="landing" aria-labelledby="landingTitle">
       <div class="landing-art" aria-hidden="true">
-        <div class="paper-stack paper-one"></div>
-        <div class="paper-stack paper-two"></div>
-        <svg class="guide-hero" viewBox="0 0 420 360" role="img" aria-label="Original line art guide character holding a calculator">
-          <defs>
-            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#11224a" flood-opacity="0.18"/>
-            </filter>
-          </defs>
-          <path d="M64 252 C90 214, 122 206, 156 224 C184 238, 196 280, 232 272 C269 264, 274 220, 309 210 C338 202, 365 214, 376 246" fill="none" stroke="#121212" stroke-width="6" stroke-linecap="round"/>
-          <g filter="url(#softShadow)">
-            <path d="M146 82 C116 111, 106 179, 134 223 C164 272, 250 280, 286 236 C324 190, 309 108, 263 79 C230 58, 177 52, 146 82Z" fill="#fffdf7" stroke="#121212" stroke-width="5"/>
-            <path d="M151 84 C180 50, 246 51, 270 81 C234 71, 192 74, 151 84Z" fill="#ffd95a" stroke="#121212" stroke-width="5"/>
-            <circle cx="178" cy="150" r="8" fill="#121212"/>
-            <circle cx="242" cy="150" r="8" fill="#121212"/>
-            <path d="M190 196 C204 207, 225 207, 239 196" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
-            <path d="M118 168 C90 178, 82 211, 101 232" fill="none" stroke="#121212" stroke-width="6" stroke-linecap="round"/>
-            <path d="M302 166 C334 171, 350 197, 338 225" fill="none" stroke="#121212" stroke-width="6" stroke-linecap="round"/>
-            <rect x="250" y="206" width="76" height="92" rx="14" fill="#9ee7c8" stroke="#121212" stroke-width="5"/>
-            <path d="M266 232 H310 M266 255 H310 M266 278 H290" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
-          </g>
-          <path d="M92 73 C73 68, 63 57, 57 38" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
-          <path d="M324 74 C346 65, 357 50, 364 30" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
-          <path d="M74 304 L116 292 L104 330 Z" fill="#ff7b6e" stroke="#121212" stroke-width="5"/>
-          <path d="M324 308 L356 285 L362 330 Z" fill="#aeb8ff" stroke="#121212" stroke-width="5"/>
-        </svg>
+        <div class="cover-illustration-placeholder">
+          <!-- Teacher/developer note: this CSS/SVG noticeboard is the code-native cover illustration.
+               A future custom bitmap could replace this block if the class wants a hand-drawn image asset. -->
+          <div class="noticeboard-pin pin-one"></div>
+          <div class="noticeboard-pin pin-two"></div>
+          <div class="board-title">mission board</div>
+          <div class="sticky-note sticky-budget">
+            <strong>$25,000</strong>
+            <span>one fund</span>
+          </div>
+          <div class="sticky-note sticky-options">
+            <strong>3 options</strong>
+            <span>compare first</span>
+          </div>
+          <div class="sticky-note sticky-chain">
+            <strong>WHO → WHY → $</strong>
+            <span>then consequence + action</span>
+          </div>
+          <svg class="cover-doodles" viewBox="0 0 520 380" role="img" aria-label="Hand-drawn classroom mission board with budget doodles">
+            <path d="M66 91 C132 50, 207 51, 278 74 C347 96, 410 88, 459 49" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round" stroke-dasharray="9 12"/>
+            <path d="M80 296 C139 325, 198 323, 245 291 C291 260, 357 245, 438 289" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
+            <path d="M396 94 l39 20 l-36 26" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="115" cy="226" r="43" fill="none" stroke="#121212" stroke-width="5" stroke-dasharray="8 7"/>
+            <path d="M107 202 v50 M125 204 c-24 0-28 18-4 25 c25 8 18 28-10 27" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
+            <rect x="318" y="183" width="98" height="72" rx="9" fill="#9ee7c8" stroke="#121212" stroke-width="5"/>
+            <path d="M337 207 h58 M337 229 h39" stroke="#121212" stroke-width="5" stroke-linecap="round"/>
+            <path d="M231 157 l31 -24 l7 38 z" fill="#ff7b6e" stroke="#121212" stroke-width="5"/>
+            <path d="M256 266 l39 -9 l-11 40 z" fill="#c9c7ff" stroke="#121212" stroke-width="5"/>
+          </svg>
+        </div>
       </div>
 
       <div class="landing-copy">
         <p class="accent-label">Mission manual</p>
         <h2 id="landingTitle">Budget Battle — Which project wins?</h2>
-        <p class="landing-lede">Manurewa High School has $25,000. Three projects. One decision. Can you justify your choice like a Commerce analyst?</p>
+        <p class="landing-lede">A fictional South Auckland school has $25,000. Three projects. One decision. Can you justify your choice like a Commerce analyst?</p>
         <div class="landing-badges">
           <span class="budget-badge">$25,000 fund</span>
-          <span class="budget-badge secondary-badge">60 minute lesson</span>
+          <span class="budget-badge secondary-badge">Guided mission</span>
         </div>
+        <p class="scenario-disclaimer">Fictional practice scenario for learning. Not a real school funding decision.</p>
         <p class="goal-line">Your goal: use money evidence, stakeholder perspectives, and consequences.</p>
         <button id="startChallenge" type="button" class="primary-btn">Start Challenge</button>
       </div>
@@ -126,6 +137,7 @@
 
         <div class="notebook-actions">
           <button type="button" class="secondary-btn" id="copyNotebook">Copy my notebook</button>
+          <button type="button" class="secondary-btn" id="copyFinalAnswer">Copy final answer</button>
           <button type="button" class="secondary-btn" id="printNotebook">Print-friendly view</button>
           <button type="button" class="ghost-btn" id="clearNotebook">Clear notebook</button>
         </div>
