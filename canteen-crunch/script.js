@@ -8,7 +8,7 @@
   - This app stores progress only in this browser with localStorage. No student data is sent anywhere.
 */
 
-const STORAGE_KEY = "canteen-crunch-v1";
+const STORAGE_KEY = "canteen-crunch-v2";
 const BUDGET = 8000;
 const SCHOOL_DAYS = 180;
 
@@ -23,14 +23,97 @@ const SCENARIO = {
 };
 
 const STEPS = [
-  { id: "radar", label: "Spot", title: "Queue Radar", grade: "Start" },
-  { id: "money", label: "Scan", title: "Money Scanner", grade: "Achieved" },
-  { id: "compare", label: "Choose", title: "Decision Lab", grade: "Achieved" },
-  { id: "stakeholders", label: "People", title: "Stakeholder Signals", grade: "Merit" },
-  { id: "consequences", label: "Effects", title: "Consequence Dominoes", grade: "Merit" },
-  { id: "response", label: "Act", title: "Response Kit", grade: "Excellence" },
-  { id: "pitch", label: "Pitch", title: "Final Pitch", grade: "Review" },
+  { id: "radar", label: "Problem", title: "What problem is the canteen trying to solve?", grade: "Start" },
+  { id: "money", label: "Money", title: "Which option has the strongest money evidence?", grade: "Achieved" },
+  { id: "compare", label: "Choose", title: "Choose one option and justify it", grade: "Achieved" },
+  { id: "stakeholders", label: "People", title: "Who is affected by the decision?", grade: "Merit" },
+  { id: "consequences", label: "Effects", title: "What could happen because of this choice?", grade: "Merit" },
+  { id: "response", label: "Response", title: "How could the school reduce a risk?", grade: "Excellence" },
+  { id: "pitch", label: "Answer", title: "Build a paper-test style answer", grade: "Review" },
 ];
+
+const STEP_ART = {
+  radar: {
+    src: "assets/problem-sketch.jpg",
+    alt: "Hand-drawn canteen scene showing a long queue, clock, and missed sales clues.",
+    caption: "Look for the pressure points before choosing a solution.",
+  },
+  money: {
+    src: "assets/option-sketches.jpg",
+    alt: "Hand-drawn sketches of the three canteen improvement options.",
+    caption: "Compare the three options using real dollar values.",
+  },
+  compare: {
+    src: "assets/option-sketches.jpg",
+    alt: "Hand-drawn sketches of an EFTPOS lane, pre-order webform, and grab-and-go fridge.",
+    caption: "A strong choice balances money, access, and risk.",
+  },
+  stakeholders: {
+    src: "assets/people-effects-sketch.jpg",
+    alt: "Hand-drawn groups of people thinking about canteen decision impacts.",
+    caption: "Different people can see the same decision differently.",
+  },
+  consequences: {
+    src: "assets/people-effects-sketch.jpg",
+    alt: "Hand-drawn consequence cards flowing from a canteen decision to stakeholders.",
+    caption: "Effects can be positive or negative, and can affect the school or people.",
+  },
+  response: {
+    src: "assets/final-answer-sketch.jpg",
+    alt: "Hand-drawn students assembling evidence cards into a final answer.",
+    caption: "A response is strongest when it names a real action, owner, resource, and time.",
+  },
+  pitch: {
+    src: "assets/final-answer-sketch.jpg",
+    alt: "Hand-drawn final answer planning scene with evidence cards.",
+    caption: "The game builds toward a paper-test style written response.",
+  },
+};
+
+const TASK_GUIDES = {
+  radar: {
+    task: "Choose three clues that explain why the canteen needs to make a decision.",
+    steps: ["Pick Long queue.", "Pick Lost sales.", "Pick one more clue that affects people or the organisation."],
+    win: "You are ready when you have chosen Long queue, Lost sales, and one extra clue.",
+    hint: "Start with what is visible: students wait too long, some do not buy food, and the canteen may lose income. That gives you the issue and opportunity.",
+  },
+  money: {
+    task: "Open the money facts for all three options, then choose the two facts that best support a decision.",
+    steps: ["Click Show money facts on each option.", "Look at cost, money left, net benefit, and payback.", "Choose the strongest evidence for at least two options."],
+    win: "You are ready when all three option cards are open and at least two useful money facts are selected.",
+    hint: "A useful money fact helps explain a decision. Cost tells affordability. Money left shows flexibility. Net benefit shows estimated financial return. Payback shows how quickly the option could recover its cost.",
+  },
+  compare: {
+    task: "Choose the option you could defend in a written answer.",
+    steps: ["Use the sliders to show what matters most.", "Read the recommended option.", "Choose one final option."],
+    win: "You are ready when one option is selected as your final decision.",
+    hint: "Do not just pick the cheapest option. Ask: does it solve the queue problem, fit the budget, consider fairness, and leave a risk the school can manage?",
+  },
+  stakeholders: {
+    task: "Choose one person or group likely to support the decision and one likely to have a concern.",
+    steps: ["Read each reaction.", "Choose one supporter.", "Choose one concern."],
+    win: "You are ready when you have saved one supporter and one concern.",
+    hint: "A stakeholder answer needs WHO and WHY. Example: Students may support the fridge because it helps them get food faster during lunch.",
+  },
+  consequences: {
+    task: "Put each effect into the best group, then save one positive effect and one risk.",
+    steps: ["Decide if the effect is about the organisation or people.", "Decide if it is positive or a risk.", "Save one positive effect and one risk for your final answer."],
+    win: "You are ready when each effect has a group, plus one positive effect and one risk are saved.",
+    hint: "Organisation effects are about the school/canteen as a business. Stakeholder effects are about people such as students, staff, whanau, or finance staff.",
+  },
+  response: {
+    task: "Build a response plan for the risk you saved.",
+    steps: ["Choose the action.", "Choose who will do it.", "Choose the money, resource, or time needed.", "Explain how it reduces the risk."],
+    win: "You are ready when your response includes action, owner, resource, timing, and effect.",
+    hint: "A vague response says 'be careful' or 'tell students'. A strong response says who does what, when, using what money or resource.",
+  },
+  pitch: {
+    task: "Copy, edit, or print a final answer that sounds like a practice paper response.",
+    steps: ["Check the evidence list.", "Read the generated answer.", "Edit it so it sounds like you."],
+    win: "You are ready when the final answer includes money evidence, people, consequences, and a response to a risk.",
+    hint: "A paper-style response usually includes: decision, dollar evidence, options considered, stakeholder views, consequences, and a response to a risk.",
+  },
+};
 
 const HOTSPOTS = [
   {
@@ -447,6 +530,7 @@ const DEFAULT_STATE = {
     customAction: "",
   },
   finalPitch: "",
+  feedback: {},
 };
 
 let state = loadState();
@@ -462,7 +546,7 @@ document.addEventListener("DOMContentLoaded", init);
 function init() {
   document.querySelector("#homeButton").addEventListener("click", () => {
     state.screen = "home";
-    saveAndRender();
+    saveRenderTop();
   });
   document.querySelector("#evidenceButton").addEventListener("click", openEvidence);
   document.querySelector("#largeTextToggle").addEventListener("click", () => toggleSetting("largeText"));
@@ -508,6 +592,12 @@ function saveState() {
 function saveAndRender() {
   saveState();
   render();
+}
+
+function saveRenderTop() {
+  saveState();
+  render();
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
 }
 
 function render() {
@@ -557,8 +647,8 @@ function renderHome() {
         </div>
         <ul class="field-tags" aria-label="Evidence moves">
           <li>Money evidence</li>
-          <li>Stakeholder signals</li>
-          <li>Consequence chain</li>
+          <li>Stakeholder views</li>
+          <li>Consequences</li>
           <li>Specific response</li>
         </ul>
       </div>
@@ -568,25 +658,29 @@ function renderHome() {
     </section>
 
     <section class="mission-card" aria-label="How this mission works">
-      <p class="eyebrow">Field manual rules</p>
-      <h2>Build one recommendation, one useful move at a time.</h2>
+      <p class="eyebrow">What students are practising</p>
+      <h2>Build one recommendation, one clear evidence step at a time.</h2>
       <div class="mission-grid">
         <div class="mission-tile">
-          <strong>1. Spot the pressure</strong>
-          <span>Find the issue and opportunity without overthinking it.</span>
+          <strong>1. Problem</strong>
+          <span>What issue or opportunity is the canteen responding to?</span>
         </div>
         <div class="mission-tile">
-          <strong>2. Read the money</strong>
-          <span>Use cost, money left, estimated profit, and payback.</span>
+          <strong>2. Money</strong>
+          <span>Which dollar values support the decision?</span>
         </div>
         <div class="mission-tile">
-          <strong>3. Test the people impact</strong>
-          <span>Compare who benefits and who may be concerned.</span>
+          <strong>3. People and effects</strong>
+          <span>Who is affected, and what could happen?</span>
         </div>
         <div class="mission-tile">
-          <strong>4. Pitch a response</strong>
-          <span>Explain how the organisation could reduce a risk.</span>
+          <strong>4. Final answer</strong>
+          <span>Write a practice response like a paper-test answer.</span>
         </div>
+      </div>
+      <div class="paper-target">
+        <strong>Practice target</strong>
+        <p>The exemplars show students need more than a choice. They use a model or table, name the decision, compare options, explain impacts on the organisation and stakeholders, and discuss consequences. This web app helps students practise that thinking before the real task.</p>
       </div>
       <div class="teacher-card">
         <strong>Teacher note:</strong> This is a teaching and learning tool for AS 92028 practice. It supports evidence skills for financial decision-making, stakeholder perspectives, consequences, and responses. It is not a formal assessment event.
@@ -616,6 +710,7 @@ function renderStep(step) {
         </div>
         <div class="xp-badge" aria-label="Progress points">${state.xp} XP</div>
       </div>
+      ${renderTaskGuide(step.id)}
       ${renderer ? renderer() : ""}
       ${renderTeacherNote(step.id)}
     </section>
@@ -624,22 +719,60 @@ function renderStep(step) {
 
 function screenIntro(id) {
   const intros = {
-    radar: "Tap the evidence hotspots. You are not writing an essay yet - just finding what matters.",
-    money: "Inspect the three options like a Commerce analyst. Stamp the data that helps decision-making.",
-    compare: "Adjust the decision dials, then choose the option you can justify.",
-    stakeholders: "Listen to the people affected by the decision. Pin one supporter and one concern.",
-    consequences: "Sort the likely effects. Strong recommendations include both upside and risk.",
-    response: "Build a response plan that is specific enough to actually happen.",
-    pitch: "Review your evidence and copy a final practice answer.",
+    radar: "Start simple. Before deciding, identify the problem and opportunity.",
+    money: "A Commerce answer needs financial data. Use the table, not just opinions.",
+    compare: "Now decide which option gives the best reasoned choice.",
+    stakeholders: "A stronger answer explains how different people may view the choice.",
+    consequences: "A stronger answer explains what may happen after the decision.",
+    response: "A top response explains how the organisation could respond to a risk.",
+    pitch: "This final screen turns your practice choices into a written answer.",
   };
   return intros[id] || "";
+}
+
+function renderTaskGuide(id) {
+  const guide = TASK_GUIDES[id];
+  if (!guide) return "";
+  const feedback = state.feedback[id];
+  return `
+    <section class="task-guide" aria-label="Task guide">
+      <div>
+        <p class="eyebrow">Your task</p>
+        <h3>${guide.task}</h3>
+        <ol>
+          ${guide.steps.map((step) => `<li>${step}</li>`).join("")}
+        </ol>
+        <p class="win-condition"><strong>Ready when:</strong> ${guide.win}</p>
+        <div class="button-row mini-row">
+          <button class="secondary-button" type="button" data-action="check-step">Check my work</button>
+        </div>
+        ${feedback ? `<div class="feedback-card ${feedback.type} inline-feedback"><strong>${feedback.title}</strong><p>${feedback.message}</p></div>` : ""}
+      </div>
+      <details class="hint-box">
+        <summary>Need a hint?</summary>
+        <p>${guide.hint}</p>
+      </details>
+    </section>
+  `;
+}
+
+function renderLessonVisual(id, compact = false) {
+  const art = STEP_ART[id];
+  if (!art) return "";
+  return `
+    <figure class="lesson-visual ${compact ? "is-compact" : ""}">
+      <img src="${art.src}" alt="${art.alt}">
+      <figcaption>${art.caption}</figcaption>
+    </figure>
+  `;
 }
 
 function renderRadar() {
   const selected = new Set(state.radar);
   const canContinue = selected.has("queue") && selected.has("lost-sales") && selected.size >= 3;
   return `
-    <div class="two-column">
+    <div class="learning-layout">
+      ${renderLessonVisual("radar")}
       <div class="activity-card">
         <div class="hotspot-grid">
           ${HOTSPOTS.map((spot) => `
@@ -658,7 +791,7 @@ function renderRadar() {
         </div>
         ${renderRadarFeedback(canContinue)}
         <div class="button-row">
-          <button class="primary-button" type="button" data-action="complete-step" ${canContinue ? "" : "disabled"}>Lock in the pressure points</button>
+          <button class="primary-button" type="button" data-action="complete-step" ${canContinue ? "" : "disabled"}>Save the problem</button>
           <button class="ghost-button" type="button" data-action="reset-radar">Reset picks</button>
         </div>
       </div>
@@ -678,7 +811,7 @@ function renderRadar() {
 
 function renderRadarFeedback(canContinue) {
   if (canContinue) {
-    return `<div class="feedback-card good"><strong>Good scan.</strong> You found the queue issue, the money opportunity, and another stakeholder pressure.</div>`;
+    return `<div class="feedback-card good"><strong>Good evidence.</strong> You found the queue issue, the money opportunity, and another pressure point.</div>`;
   }
   return `<div class="feedback-card warn"><strong>Find three clues.</strong> Include the long queue and lost sales so your decision starts from a real organisational pressure.</div>`;
 }
@@ -688,24 +821,14 @@ function renderMoney() {
   const complete = Object.keys(OPTIONS).every((id) => scanned.has(id)) && Object.keys(state.usefulMetrics).length >= 2;
   return `
     <div class="activity-card">
-      <div class="two-column">
-        <div>
-          <figure class="wide-asset">
-            <img src="assets/option-sketches.jpg" alt="Hand-drawn sketches of the three canteen improvement options">
-            <figcaption class="asset-caption">
-              <strong>Three options. One fund.</strong>
-              <span>${money(BUDGET)} available</span>
-            </figcaption>
-          </figure>
-        </div>
-        <div class="metric-grid">
-          ${Object.values(OPTIONS).map((option) => renderOptionScanner(option, scanned.has(option.id))).join("")}
-        </div>
+      ${renderLessonVisual("money", true)}
+      <div class="option-scan-grid">
+        ${Object.values(OPTIONS).map((option) => renderOptionScanner(option, scanned.has(option.id))).join("")}
       </div>
       <div class="button-row">
-        <button class="primary-button" type="button" data-action="complete-step" ${complete ? "" : "disabled"}>Continue to the decision lab</button>
+        <button class="primary-button" type="button" data-action="complete-step" ${complete ? "" : "disabled"}>Continue to choose</button>
       </div>
-      <p class="unlock-note">To continue: scan all three options and stamp useful data for at least two options.</p>
+      <p class="unlock-note">To continue: show the money facts for all three options and choose useful evidence for at least two options.</p>
     </div>
   `;
 }
@@ -722,14 +845,15 @@ function renderOptionScanner(option, isScanned) {
         <span class="money-stamp">${money(moneyLeft(option))} left</span>
       </div>
       ${isScanned ? `
-        <div class="scan-row">
-          <span class="status-chip">Gross profit: ${money(grossProfit(option))}</span>
-          <span class="status-chip">Net benefit: ${money(netBenefit(option))}</span>
-          <span class="status-chip">Payback: ${paybackDays(option)} days</span>
+        <div class="fact-grid">
+          <span><strong>Gross profit</strong>${money(grossProfit(option))}</span>
+          <span><strong>Net benefit</strong>${money(netBenefit(option))}</span>
+          <span><strong>Payback</strong>${paybackDays(option)} days</span>
         </div>
         <p><strong>Advantage:</strong> ${option.financialAdvantage}</p>
-        <p><strong>Watch:</strong> ${option.financialDisadvantage}</p>
-        <div class="scan-row" aria-label="Stamp useful data">
+        <p><strong>Risk:</strong> ${option.financialDisadvantage}</p>
+        <p class="small-instruction">Choose the money fact you would use in a written answer.</p>
+        <div class="scan-row" aria-label="Choose useful money evidence">
           ${["cost", "money-left", "net-benefit", "payback"].map((item) => `
             <button class="choice-button ${metric === item ? "is-selected" : ""}" type="button" data-action="stamp-metric" data-id="${option.id}" data-metric="${item}">
               ${metricLabel(item)}
@@ -737,7 +861,7 @@ function renderOptionScanner(option, isScanned) {
           `).join("")}
         </div>
       ` : `
-        <button class="secondary-button" type="button" data-action="scan-option" data-id="${option.id}">Scan data</button>
+        <button class="secondary-button" type="button" data-action="scan-option" data-id="${option.id}">Show money facts</button>
       `}
     </article>
   `;
@@ -749,9 +873,11 @@ function renderCompare() {
   const decision = state.decision ? OPTIONS[state.decision] : null;
   const canContinue = Boolean(decision);
   return `
-    <div class="two-column">
+    <div class="learning-layout">
+      ${renderLessonVisual("compare")}
       <div class="activity-card">
-        <p class="eyebrow">Decision dials</p>
+        <p class="eyebrow">What matters most?</p>
+        <p class="small-instruction">Move the sliders if your class wants to prioritise one factor more than another.</p>
         <div class="slider-lab">
           ${renderSlider("speed", "Speed up service")}
           ${renderSlider("budget", "Keep budget flexible")}
@@ -760,11 +886,9 @@ function renderCompare() {
         </div>
         <div class="feedback-card">
           <strong>Current recommendation:</strong> ${OPTIONS[recommended.id].name}
-          <p>Based on your dials, this option scores ${recommended.score} points.</p>
+          <p>Based on these priorities, this option has the strongest overall fit.</p>
         </div>
-      </div>
-      <div class="activity-card">
-        <p class="eyebrow">Choose the decision you can defend</p>
+        <p class="eyebrow">Choose your final option</p>
         <div class="score-board">
           ${scores.map((item) => {
             const option = OPTIONS[item.id];
@@ -773,7 +897,7 @@ function renderCompare() {
                 <span class="option-icon" aria-hidden="true">${option.icon}</span>
                 <h3>${option.name}</h3>
                 <div class="score-row">
-                  <span>Fit score</span>
+                  <span>How well it matches</span>
                   <span class="score-track"><span class="score-fill" style="width:${item.percent}%"></span></span>
                   <strong>${item.score}</strong>
                 </div>
@@ -789,7 +913,7 @@ function renderCompare() {
           </div>
         ` : ""}
         <div class="button-row">
-          <button class="primary-button" type="button" data-action="complete-step" ${canContinue ? "" : "disabled"}>Use this decision</button>
+          <button class="primary-button" type="button" data-action="complete-step" ${canContinue ? "" : "disabled"}>Save my decision</button>
         </div>
       </div>
     </div>
@@ -808,12 +932,13 @@ function renderSlider(key, label) {
 
 function renderStakeholders() {
   const option = getDecisionOption();
-  if (!option) return renderLockedMessage("Choose an option in the Decision Lab first.");
+  if (!option) return renderLockedMessage("Choose an option first.");
   const support = new Set(state.stakeholders.support);
   const concern = new Set(state.stakeholders.concern);
   const canContinue = support.size >= 1 && concern.size >= 1;
   return `
-    <div class="two-column">
+    <div class="learning-layout">
+      ${renderLessonVisual("stakeholders")}
       <div class="activity-card">
         <div class="message-stack">
           ${option.stakeholders.map((person) => `
@@ -825,8 +950,8 @@ function renderStakeholders() {
               <p><strong>They value:</strong> ${person.value}</p>
               <p><strong>Possible concern:</strong> ${person.concern}</p>
               <div class="scan-row">
-                <button class="choice-button ${support.has(person.id) ? "is-selected" : ""}" type="button" data-action="pin-stakeholder" data-kind="support" data-id="${person.id}">Pin as support</button>
-                <button class="choice-button ${concern.has(person.id) ? "is-selected" : ""}" type="button" data-action="pin-stakeholder" data-kind="concern" data-id="${person.id}">Pin as concern</button>
+                <button class="choice-button ${support.has(person.id) ? "is-selected" : ""}" type="button" data-action="pin-stakeholder" data-kind="support" data-id="${person.id}">Choose as supporter</button>
+                <button class="choice-button ${concern.has(person.id) ? "is-selected" : ""}" type="button" data-action="pin-stakeholder" data-kind="concern" data-id="${person.id}">Choose as concern</button>
               </div>
             </article>
           `).join("")}
@@ -841,7 +966,7 @@ function renderStakeholders() {
           <span class="status-chip ${concern.size ? "is-ready" : ""}">Concern pinned</span>
         </div>
         <div class="button-row">
-          <button class="primary-button" type="button" data-action="complete-step" ${canContinue ? "" : "disabled"}>Save people impact</button>
+          <button class="primary-button" type="button" data-action="complete-step" ${canContinue ? "" : "disabled"}>Save people evidence</button>
         </div>
       </aside>
     </div>
@@ -850,37 +975,27 @@ function renderStakeholders() {
 
 function renderConsequences() {
   const option = getDecisionOption();
-  if (!option) return renderLockedMessage("Choose an option in the Decision Lab first.");
+  if (!option) return renderLockedMessage("Choose an option first.");
   const allSorted = option.consequences.every((card) => state.consequenceBuckets[card.id] === card.bucket);
   const hasPositive = Boolean(state.chosenPositive);
   const hasNegative = Boolean(state.chosenNegative);
   const canContinue = allSorted && hasPositive && hasNegative;
   return `
-    <div class="activity-card">
-      <div class="consequence-grid">
-        ${option.consequences.map((card) => renderConsequenceCard(card)).join("")}
-      </div>
-      <div class="bucket-board" aria-label="Sorted consequence summary">
-        ${Object.entries(BUCKETS).map(([bucket, label]) => `
-          <section class="bucket">
-            <h3>${label}</h3>
-            <div class="bucket-list">
-              ${option.consequences
-                .filter((card) => state.consequenceBuckets[card.id] === bucket)
-                .map((card) => `<span class="status-chip ${card.bucket === bucket ? "is-ready" : ""}">${shortConsequence(card.text)}</span>`)
-                .join("") || "<p>No cards yet.</p>"}
-            </div>
-          </section>
-        `).join("")}
-      </div>
+    <div class="learning-layout">
+      ${renderLessonVisual("consequences")}
+      <div class="activity-card">
+        <div class="consequence-grid">
+          ${option.consequences.map((card) => renderConsequenceCard(card)).join("")}
+        </div>
       <div class="chain-preview">
         <strong>Cause - effect chain:</strong>
         <p>${escapeHtml(buildConsequenceEvidence())}</p>
       </div>
       <div class="button-row">
-        <button class="primary-button" type="button" data-action="complete-step" ${canContinue ? "" : "disabled"}>Continue to response kit</button>
+        <button class="primary-button" type="button" data-action="complete-step" ${canContinue ? "" : "disabled"}>Continue to response plan</button>
       </div>
-      <p class="unlock-note">Sort every card into the correct bucket, then star one positive and one risk.</p>
+      <p class="unlock-note">To continue: choose a group for each effect, then save one positive effect and one risk.</p>
+      </div>
     </div>
   `;
 }
@@ -893,6 +1008,7 @@ function renderConsequenceCard(card) {
       <h3>${card.tone === "positive" ? "Possible upside" : "Possible risk"}</h3>
       <p>${card.text}</p>
       <p><strong>Why:</strong> ${card.why}</p>
+      <p class="small-instruction">Step 1: choose the best group.</p>
       <div class="scan-row">
         ${Object.entries(BUCKETS).map(([bucket, label]) => `
           <button class="choice-button ${chosenBucket === bucket ? "is-selected" : ""}" type="button" data-action="sort-consequence" data-id="${card.id}" data-bucket="${bucket}">
@@ -900,9 +1016,10 @@ function renderConsequenceCard(card) {
           </button>
         `).join("")}
       </div>
+      <p class="small-instruction">Step 2: save this if you want it in your final answer.</p>
       <div class="scan-row">
-        <button class="choice-button ${state.chosenPositive === card.id ? "is-selected" : ""}" type="button" data-action="star-consequence" data-kind="positive" data-id="${card.id}" ${card.tone === "positive" ? "" : "disabled"}>Star positive</button>
-        <button class="choice-button ${state.chosenNegative === card.id ? "is-selected" : ""}" type="button" data-action="star-consequence" data-kind="negative" data-id="${card.id}" ${card.tone === "negative" ? "" : "disabled"}>Star risk</button>
+        <button class="choice-button ${state.chosenPositive === card.id ? "is-selected" : ""}" type="button" data-action="star-consequence" data-kind="positive" data-id="${card.id}" ${card.tone === "positive" ? "" : "disabled"}>Save positive effect</button>
+        <button class="choice-button ${state.chosenNegative === card.id ? "is-selected" : ""}" type="button" data-action="star-consequence" data-kind="negative" data-id="${card.id}" ${card.tone === "negative" ? "" : "disabled"}>Save risk</button>
       </div>
     </article>
   `;
@@ -910,9 +1027,9 @@ function renderConsequenceCard(card) {
 
 function renderResponse() {
   const option = getDecisionOption();
-  if (!option) return renderLockedMessage("Choose an option in the Decision Lab first.");
+  if (!option) return renderLockedMessage("Choose an option first.");
   const negative = findConsequence(state.chosenNegative);
-  if (!negative) return renderLockedMessage("Star a negative consequence in Consequence Dominoes first.");
+  if (!negative) return renderLockedMessage("Save a risk on the Effects page first.");
   const response = state.response;
   const canContinue = response.action && response.owner && response.resource && response.timing && response.effect && !detectVague(response.customAction);
   const actions = option.responses.map((item) => item.action);
@@ -921,11 +1038,12 @@ function renderResponse() {
   const timings = unique(option.responses.map((item) => item.timing).concat(["by the end of the first month"]));
   const effects = unique(option.responses.map((item) => item.effect));
   return `
-    <div class="two-column">
+    <div class="learning-layout">
+      ${renderLessonVisual("response")}
       <div class="activity-card">
-        <p class="eyebrow">Risk selected</p>
+        <p class="eyebrow">Risk you are responding to</p>
         <h3>${negative.text}</h3>
-        <p>Build a response with action, owner, resource, timing, and effect.</p>
+        <p>A strong response is not just "make a plan". It says exactly what the school could do.</p>
         ${renderKit("action", "Action", actions)}
         ${renderKit("owner", "Owner", owners)}
         ${renderKit("resource", "Cost or resource", resources)}
@@ -950,7 +1068,7 @@ function renderResponse() {
           <span class="status-chip ${response.effect ? "is-ready" : ""}">Effect</span>
         </div>
         <div class="button-row">
-          <button class="primary-button" type="button" data-action="complete-step" ${canContinue ? "" : "disabled"}>Save response plan</button>
+          <button class="primary-button" type="button" data-action="complete-step" ${canContinue ? "" : "disabled"}>Save response evidence</button>
         </div>
       </aside>
     </div>
@@ -964,6 +1082,7 @@ function renderKit(key, title, values) {
       <div class="kit-grid">
         ${values.map((value) => `
           <button class="kit-card ${state.response[key] === value ? "is-selected" : ""}" type="button" data-action="choose-kit" data-key="${key}" data-value="${escapeAttr(value)}">
+            <small>Choose</small>
             <strong>${value}</strong>
           </button>
         `).join("")}
@@ -986,9 +1105,14 @@ function renderPitch() {
   const finalText = state.finalPitch || buildFinalPitch();
   const readiness = evidenceReadiness();
   return `
-    <div class="two-column">
+    <div class="learning-layout">
+      ${renderLessonVisual("pitch")}
       <div class="activity-card">
-        <p class="eyebrow">Final practice answer</p>
+        <p class="eyebrow">Paper-test practice answer</p>
+        <div class="paper-target">
+          <strong>What this is preparing for</strong>
+          <p>In the exemplars, students use evidence from a model or table, explain the decision, compare options, and discuss impacts on the organisation and stakeholders. This draft practises that answer shape for AS 92028.</p>
+        </div>
         <textarea class="text-area" data-action="final-pitch">${escapeHtml(finalText)}</textarea>
         <div class="button-row">
           <button class="primary-button" type="button" data-action="copy-final">Copy final answer</button>
@@ -1051,6 +1175,83 @@ function renderTeacherNote(id) {
   `;
 }
 
+function validateCurrentStep() {
+  const option = getDecisionOption();
+  if (state.currentStep === "radar") {
+    const hasQueue = state.radar.includes("queue");
+    const hasSales = state.radar.includes("lost-sales");
+    if (hasQueue && hasSales && state.radar.length >= 3) {
+      return goodFeedback("Ready to continue", "You have the issue, the money opportunity, and another pressure point.");
+    }
+    if (!hasQueue || !hasSales) {
+      return warnFeedback("Add the two key clues", "Choose Long queue and Lost sales first. Those connect the situation to both student access and canteen income.");
+    }
+    return warnFeedback("Add one more clue", "Choose one more clue that shows who is affected or what risk the canteen needs to manage.");
+  }
+
+  if (state.currentStep === "money") {
+    const opened = Object.keys(OPTIONS).filter((id) => state.scanned.includes(id)).length;
+    const selectedFacts = Object.keys(state.usefulMetrics).length;
+    if (opened === 3 && selectedFacts >= 2) {
+      return goodFeedback("Money evidence ready", "You have opened all three options and selected useful dollar evidence.");
+    }
+    if (opened < 3) {
+      return warnFeedback("Open all options", "Click Show money facts on every option before choosing your evidence.");
+    }
+    return warnFeedback("Choose money evidence", "Select the money fact you would quote in a written answer for at least two options.");
+  }
+
+  if (state.currentStep === "compare") {
+    if (option) return goodFeedback("Decision ready", `${option.name} is selected. Now you can explain it using money evidence.`);
+    return warnFeedback("Choose one option", "Select the canteen improvement you can best defend with financial and non-financial reasons.");
+  }
+
+  if (state.currentStep === "stakeholders") {
+    if (!option) return warnFeedback("Choose first", "Go back and choose an option before thinking about people affected.");
+    if (state.stakeholders.support.length && state.stakeholders.concern.length) {
+      return goodFeedback("People evidence ready", "You have one likely supporter and one likely concern.");
+    }
+    return warnFeedback("Add both sides", "Choose one supporter and one concern. This helps your answer move beyond one-sided benefits.");
+  }
+
+  if (state.currentStep === "consequences") {
+    if (!option) return warnFeedback("Choose first", "Go back and choose an option before sorting effects.");
+    const allSorted = option.consequences.every((card) => state.consequenceBuckets[card.id] === card.bucket);
+    if (allSorted && state.chosenPositive && state.chosenNegative) {
+      return goodFeedback("Effects ready", "You have grouped the effects and saved one positive effect plus one risk.");
+    }
+    if (!allSorted) return warnFeedback("Group each effect", "For each card, decide whether it affects the organisation or stakeholders, and whether it is positive or a risk.");
+    return warnFeedback("Save both effects", "Save one positive effect and one risk so your final answer is balanced.");
+  }
+
+  if (state.currentStep === "response") {
+    const response = state.response;
+    if (response.action && response.owner && response.resource && response.timing && response.effect && !detectVague(response.customAction)) {
+      return goodFeedback("Response ready", "Your response names what happens, who does it, the resource or timing, and how it reduces the risk.");
+    }
+    if (detectVague(response.customAction)) {
+      return badFeedback("Make it specific", "Avoid vague responses like 'make a plan' or 'support students'. Add who, when, and what resource.");
+    }
+    return warnFeedback("Add missing response parts", "Choose an action, owner, resource, timing, and effect before continuing.");
+  }
+
+  const ready = evidenceReadiness().filter((item) => item.ready).length;
+  if (ready >= 7) return goodFeedback("Practice answer ready", "Your final answer has the main evidence pieces needed for a practice response.");
+  return warnFeedback("Check the evidence list", "Use the readiness check to see which evidence pieces are still missing.");
+}
+
+function goodFeedback(title, message) {
+  return { type: "good", title, message };
+}
+
+function warnFeedback(title, message) {
+  return { type: "warn", title, message };
+}
+
+function badFeedback(title, message) {
+  return { type: "bad", title, message };
+}
+
 function handleNavClick(event) {
   const button = event.target.closest("[data-nav-step]");
   if (!button) return;
@@ -1058,7 +1259,7 @@ function handleNavClick(event) {
   if (!state.unlocked.includes(step)) return;
   state.screen = "step";
   state.currentStep = step;
-  saveAndRender();
+  saveRenderTop();
 }
 
 function handleAppClick(event) {
@@ -1069,7 +1270,7 @@ function handleAppClick(event) {
   if (action === "start") {
     state.screen = "step";
     state.currentStep = firstUnlockedStep();
-    saveAndRender();
+    saveRenderTop();
     return;
   }
   if (action === "open-evidence") {
@@ -1078,6 +1279,11 @@ function handleAppClick(event) {
   }
   if (action === "toggle-teacher") {
     state.teacherMode = !state.teacherMode;
+    saveAndRender();
+    return;
+  }
+  if (action === "check-step") {
+    state.feedback[state.currentStep] = validateCurrentStep();
     saveAndRender();
     return;
   }
@@ -1093,7 +1299,7 @@ function handleAppClick(event) {
   }
   if (action === "scan-option") {
     addUnique(state.scanned, target.dataset.id);
-    showToast("Data scanned. Stamp the strongest number.");
+    showToast("Money facts shown. Choose the most useful evidence.");
     saveAndRender();
     return;
   }
@@ -1144,7 +1350,7 @@ function handleAppClick(event) {
   if (action === "go-current") {
     state.screen = "step";
     state.currentStep = firstUnlockedStep();
-    saveAndRender();
+    saveRenderTop();
     return;
   }
   if (action === "copy-final") {
@@ -1188,7 +1394,7 @@ function completeCurrentStep() {
     showToast("Mission complete. Final answer ready.");
   }
   state.screen = "step";
-  saveAndRender();
+  saveRenderTop();
 }
 
 function firstUnlockedStep() {
@@ -1282,7 +1488,7 @@ function buildStakeholderEvidence() {
   if (!option) return "No stakeholder evidence yet.";
   const support = state.stakeholders.support.map((id) => option.stakeholders.find((item) => item.id === id)).filter(Boolean);
   const concern = state.stakeholders.concern.map((id) => option.stakeholders.find((item) => item.id === id)).filter(Boolean);
-  if (!support.length && !concern.length) return "Pin one supporter and one concern to build stakeholder evidence.";
+  if (!support.length && !concern.length) return "Choose one supporter and one concern to build stakeholder evidence.";
   const parts = [];
   if (support[0]) parts.push(`${support[0].name} may support ${option.shortName} because ${support[0].why}`);
   if (concern[0]) parts.push(`${concern[0].name} may be concerned because ${concern[0].concern}`);

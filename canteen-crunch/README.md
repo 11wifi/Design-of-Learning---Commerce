@@ -26,6 +26,9 @@ Key design choices:
 - a full-screen Evidence Pack only when students want to review or copy evidence
 - original hand-drawn raster artwork in `assets/`
 - short feedback loops and unlocked progress
+- a clear hint button on every activity screen
+- a `Check my work` button on each activity, inspired by practice-site feedback loops such as MRU Practice
+- a final answer that practises the same broad response shape students see in Commerce exemplars: use data/model evidence, make a decision, compare options, explain impacts, and discuss consequences
 
 ## Files
 
@@ -108,13 +111,17 @@ Included:
 
 Suggested flow for a 50-60 minute lesson:
 
-1. Home and Queue Radar - 8 minutes
-2. Money Scanner - 12 minutes
-3. Decision Lab - 10 minutes
-4. Stakeholder Signals - 10 minutes
-5. Consequence Dominoes - 8 minutes
-6. Response Kit and Final Pitch - 12 minutes
+1. Home and Problem - 8 minutes
+2. Money evidence - 12 minutes
+3. Choose one option - 10 minutes
+4. People affected - 10 minutes
+5. Effects and risks - 8 minutes
+6. Response plan and practice answer - 12 minutes
 
 Teacher prompt:
 
 > Which money number makes your decision reasonable, and who might still be affected negatively?
+
+## Exemplar Link
+
+The app does not copy exemplar answers. It uses the same learning direction students need before a paper-style task: read the model, use dollar evidence, make a justified decision, compare alternatives, discuss stakeholder impacts, and explain possible consequences.
